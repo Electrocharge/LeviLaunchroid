@@ -27,6 +27,8 @@ def discordLargeImage = providers.gradleProperty('discord.large_image')
         .getOrElse(discordProperties.getProperty('large_image', '')).trim()
 
 def curseForgeApiKey = localProperties.getProperty('curseforge.api_key', '').trim()
+def discordSdkAar = file('libs/discord_partner_sdk.aar')
+def discordSdkFallbackDir = layout.buildDirectory.dir('generated/source/discordSdkFallback')
 
 // Fallback for local debug builds only: the same obfuscated key LeviLauncher
 // for Windows embeds (base64, then XOR 0xAF). Release and beta builds, and
@@ -102,6 +104,9 @@ android {
     sourceSets {
         main {
             assets.srcDirs += rootProject.file('resources')
+            if (!discordSdkAar.exists()) {
+                java.srcDir(discordSdkFallbackDir)
+            }
         }
     }
     buildTypes {
@@ -188,8 +193,24 @@ android {
     ndkVersion = "28.2.13676358"
 }
 
+if (!discordSdkAar.exists()) {
+    def fallbackJava = new File(discordSdkFallbackDir.get().asFile, 'com/discord/socialsdk/DiscordSocialSdkInit.java')
+    tasks.register('generateDiscordSdkFallback') {
+        outputs.file(fallbackJava)
+        doLast {
+            fallbackJava.parentFile.mkdirs()
+            fallbackJava.text = '''package com.discord.socialsdk;\n\nimport android.app.Activity;\n\npublic final class DiscordSocialSdkInit {\n    private DiscordSocialSdkInit() {}\n    public static void setEngineActivity(Activity activity) {}\n}\n'''
+        }
+    }
+    tasks.configureEach { task ->
+        if (task.name.startsWith('compile') && task.name.endsWith('JavaWithJavac')) {
+            task.dependsOn('generateDiscordSdkFallback')
+        }
+    }
+}
+
 dependencies {
-    implementation files('libs/discord_partner_sdk.aar')
+    if (discordSdkAar.exists()) implementation files(discordSdkAar)
     implementation project(':minecraft')
     implementation project(':pojav_controls')
     implementation libs.commonmark
