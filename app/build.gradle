@@ -203,7 +203,7 @@ if (!discordSdkAar.exists()) {
         }
     }
     tasks.configureEach { task ->
-        if (task.name.startsWith('compile') && task.name.endsWith('JavaWithJavac')) {
+        if (task.name.startsWith('compile')) {
             task.dependsOn('generateDiscordSdkFallback')
         }
     }
