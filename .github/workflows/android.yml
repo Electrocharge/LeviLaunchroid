@@ -25,7 +25,6 @@ jobs:
 
   build:
     needs: validate
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -34,7 +33,7 @@ jobs:
           fetch-depth: 0
           submodules: "recursive"
 
-      - name: Download Discord Social SDK
+      - name: Download Discord Social SDK when credentials are available
         env:
           GH_TOKEN: ${{ secrets.DISCORD_SDK_TOKEN }}
           DISCORD_SDK_REPOSITORY: ${{ vars.DISCORD_SDK_REPOSITORY }}
@@ -42,8 +41,8 @@ jobs:
           set -euo pipefail
 
           if [ -z "${GH_TOKEN:-}" ] || [ -z "${DISCORD_SDK_REPOSITORY:-}" ]; then
-            echo "::error::Configure the DISCORD_SDK_REPOSITORY Actions variable and DISCORD_SDK_TOKEN Actions secret."
-            exit 1
+            echo "Discord SDK credentials unavailable; compiling with the no-op Discord presence fallback."
+            exit 0
           fi
 
           mkdir -p app/libs
@@ -167,25 +166,26 @@ jobs:
       - name: Grant Execute Permission to gradlew
         run: chmod +x ./gradlew
 
-      - name: Inject API Keys
+      - name: Configure optional CurseForge API key
         env:
           CF_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
-        run: echo "curseforge.api_key=${CF_API_KEY}" >> local.properties
+        run: |
+          if [ -n "${CF_API_KEY:-}" ]; then
+            echo "curseforge.api_key=${CF_API_KEY}" >> local.properties
+          fi
 
-      - name: Build Debug, Beta and Unsigned Release APKs
+      - name: Build Debug APK without requiring private secrets
+        run: ./gradlew assembleDebug
+
+      - name: Build Beta and Unsigned Release APKs
         if: env.HAS_GOOGLE_SERVICES == 'true'
-        run: ./gradlew assembleDebug assembleBeta assembleRelease
-
-      - name: Compile Debug Without Firebase Secrets
-        if: env.HAS_GOOGLE_SERVICES == 'false'
-        run: ./gradlew :app:compileDebugKotlin :app:compileDebugJavaWithJavac
+        run: ./gradlew assembleBeta assembleRelease
 
       - name: App Unit Tests
         if: env.HAS_GOOGLE_SERVICES == 'true'
         run: ./gradlew :app:testDebugUnitTest
 
       - name: Upload Debug APK
-        if: env.HAS_GOOGLE_SERVICES == 'true'
         uses: actions/upload-artifact@v4.6.2
         with:
           name: LeviLauncher-debug-apk
@@ -217,7 +217,7 @@ jobs:
           path: app/build/outputs/apk/beta/*.apk
 
       - name: Sign Release APK
-        if: env.HAS_GOOGLE_SERVICES == 'true' && startsWith(github.ref, 'refs/tags/')
+        if: env.HAS_GOOGLE_SERVICES == 'true' && startsWith(github.ref, 'refs/tags/') && secrets.SIGNING_KEY_STORE != '' && secrets.SIGNING_KEY_ALIAS != '' && secrets.SIGNING_STORE_PASSWORD != '' && secrets.SIGNING_KEY_PASSWORD != ''
         uses: kevin-david/zipalign-sign-android-release@v2
         id: sign_app
         with:
@@ -231,7 +231,7 @@ jobs:
           BUILD_TOOLS_VERSION: "35.0.0"
 
       - name: Rename APK with tag
-        if: env.HAS_GOOGLE_SERVICES == 'true' && startsWith(github.ref, 'refs/tags/')
+        if: env.HAS_GOOGLE_SERVICES == 'true' && startsWith(github.ref, 'refs/tags/') && secrets.SIGNING_KEY_STORE != '' && secrets.SIGNING_KEY_ALIAS != '' && secrets.SIGNING_STORE_PASSWORD != '' && secrets.SIGNING_KEY_PASSWORD != ''
         run: |
           TAG=${GITHUB_REF_NAME}
           SIGNED_APK="${{ steps.sign_app.outputs.signedReleaseFile }}"
@@ -240,18 +240,18 @@ jobs:
           echo "Signed APK renamed to $APK_DST"
 
       - name: Upload Signed APK Artifact
-        if: env.HAS_GOOGLE_SERVICES == 'true' && startsWith(github.ref, 'refs/tags/')
+        if: env.HAS_GOOGLE_SERVICES == 'true' && startsWith(github.ref, 'refs/tags/') && secrets.SIGNING_KEY_STORE != '' && secrets.SIGNING_KEY_ALIAS != '' && secrets.SIGNING_STORE_PASSWORD != '' && secrets.SIGNING_KEY_PASSWORD != ''
         uses: actions/upload-artifact@v4.6.2
         with:
           name: LeviLauncher-${{ github.ref_name }}-release.apk
           path: LeviLauncher-${{ github.ref_name }}-release.apk
 
       - name: Generate GitHub release notes
-        if: env.HAS_GOOGLE_SERVICES == 'true' && startsWith(github.ref, 'refs/tags/')
+        if: env.HAS_GOOGLE_SERVICES == 'true' && startsWith(github.ref, 'refs/tags/') && secrets.SIGNING_KEY_STORE != '' && secrets.SIGNING_KEY_ALIAS != '' && secrets.SIGNING_STORE_PASSWORD != '' && secrets.SIGNING_KEY_PASSWORD != ''
         run: python3 scripts/render_release_notes.py resources/launcher/changelog.json release-notes.md
 
       - name: Release APK to GitHub Releases
-        if: env.HAS_GOOGLE_SERVICES == 'true' && startsWith(github.ref, 'refs/tags/')
+        if: env.HAS_GOOGLE_SERVICES == 'true' && startsWith(github.ref, 'refs/tags/') && secrets.SIGNING_KEY_STORE != '' && secrets.SIGNING_KEY_ALIAS != '' && secrets.SIGNING_STORE_PASSWORD != '' && secrets.SIGNING_KEY_PASSWORD != ''
         uses: softprops/action-gh-release@v2
         with:
           files: LeviLauncher-${{ github.ref_name }}-release.apk
@@ -260,7 +260,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Notify Discord
-        if: env.HAS_GOOGLE_SERVICES == 'true' && startsWith(github.ref, 'refs/tags/')
+        if: env.HAS_GOOGLE_SERVICES == 'true' && startsWith(github.ref, 'refs/tags/') && secrets.DISCORD_WEBHOOK != ''
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           APK_URL: "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/LeviLauncher-${{ github.ref_name }}-release.apk"
