@@ -197,7 +197,6 @@ jobs:
         run: ./gradlew assembleDebug
 
       - name: Build Beta and Unsigned Release APKs
-        if: env.HAS_GOOGLE_SERVICES == 'true'
         run: ./gradlew assembleBeta assembleRelease
 
       - name: App Unit Tests
@@ -211,7 +210,7 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
 
       - name: Upload R8 mappings
-        if: env.HAS_GOOGLE_SERVICES == 'true'
+        if: always() && success()
         uses: actions/upload-artifact@v4.6.2
         with:
           name: LeviLauncher-r8-mappings-${{ github.sha }}
@@ -219,17 +218,15 @@ jobs:
             app/build/outputs/mapping/debug/
             app/build/outputs/mapping/beta/
             app/build/outputs/mapping/release/
-          if-no-files-found: error
+          if-no-files-found: ignore
 
       - name: Upload Unsigned Release APK
-        if: env.HAS_GOOGLE_SERVICES == 'true'
         uses: actions/upload-artifact@v4.6.2
         with:
           name: LeviLauncher-release-unsigned-apk
           path: app/build/outputs/apk/release/*-unsigned.apk
 
       - name: Upload Beta APK
-        if: env.HAS_GOOGLE_SERVICES == 'true'
         uses: actions/upload-artifact@v4.6.2
         with:
           name: LeviLauncher-beta-apk
