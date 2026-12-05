@@ -42,8 +42,6 @@ public final class InbuiltModuleProvider {
     private static final String CFG_QUICK_DROP_ALL = "quick_drop_all";
     private static final String CFG_HOTBAR_ITEM_ICONS = "hotbar_item_icons";
     private static final String CFG_HOTBAR_ITEM_COUNTS = "hotbar_item_counts";
-    private static final String CFG_HOTBAR_SEPARATE_ICON_OPACITY = "hotbar_separate_icon_opacity";
-    private static final String CFG_HOTBAR_ICON_OPACITY = "hotbar_icon_opacity";
     private static final String CFG_HOTBAR_SLOT_PREFIX = "hotbar_slot_";
     private static final String CFG_HOTBAR_SLOT_ENABLED = "enabled";
     private static final String CFG_HOTBAR_SLOT_SIZE = "size";
@@ -151,8 +149,6 @@ public final class InbuiltModuleProvider {
                 categories.put(configCategory(context, "appearance", R.string.mod_config_category_appearance));
                 nodes.put(configNode(mod, CFG_HOTBAR_ITEM_ICONS, "slots"));
                 nodes.put(configNode(mod, CFG_HOTBAR_ITEM_COUNTS, "slots"));
-                nodes.put(configNode(mod, CFG_HOTBAR_SEPARATE_ICON_OPACITY, "appearance"));
-                nodes.put(configNode(mod, CFG_HOTBAR_ICON_OPACITY, "appearance"));
                 JSONArray slots = new JSONArray();
                 for (int slot = 1; slot <= 9; slot++) {
                     String key = hotbarSlotConfigKey(slot, CFG_HOTBAR_SLOT_ENABLED);
@@ -183,9 +179,7 @@ public final class InbuiltModuleProvider {
             categories.put(configCategory(context, "behavior", R.string.mod_config_category_behavior));
             for (UnifiedMod.ConfigEntry config : mod.getConfigEntries()) {
                 if (hotbar && (config.key.startsWith(CFG_HOTBAR_SLOT_PREFIX)
-                        || CFG_HOTBAR_ITEM_ICONS.equals(config.key) || CFG_HOTBAR_ITEM_COUNTS.equals(config.key)
-                        || CFG_HOTBAR_SEPARATE_ICON_OPACITY.equals(config.key)
-                        || CFG_HOTBAR_ICON_OPACITY.equals(config.key))) {
+                        || CFG_HOTBAR_ITEM_ICONS.equals(config.key) || CFG_HOTBAR_ITEM_COUNTS.equals(config.key))) {
                     continue;
                 }
                 String category = "behavior";
@@ -301,16 +295,6 @@ public final class InbuiltModuleProvider {
                     UnifiedMod.ConfigType.TOGGLE,
                     "false", "", "",
                     String.valueOf(manager.isHotbarItemCountsEnabled())));
-            configs.add(config(CFG_HOTBAR_SEPARATE_ICON_OPACITY,
-                    context.getString(R.string.mod_config_hotbar_separate_icon_opacity),
-                    UnifiedMod.ConfigType.TOGGLE,
-                    "false", "", "",
-                    String.valueOf(manager.isHotbarSeparateIconOpacityEnabled())));
-            configs.add(config(CFG_HOTBAR_ICON_OPACITY,
-                    context.getString(R.string.mod_config_hotbar_icon_opacity),
-                    UnifiedMod.ConfigType.SLIDER_INT,
-                    "100", "0", "100",
-                    String.valueOf(manager.getHotbarIconOpacity()), CFG_HOTBAR_SEPARATE_ICON_OPACITY));
             for (int slot = 1; slot <= 9; slot++) {
                 String enabledKey = hotbarSlotConfigKey(slot, CFG_HOTBAR_SLOT_ENABLED);
                 String overlayKey = ModIds.HOTBAR_SLOT + ":" + slot;
@@ -513,16 +497,6 @@ public final class InbuiltModuleProvider {
                 break;
             case CFG_HOTBAR_ITEM_COUNTS:
                 manager.setHotbarItemCountsEnabled(parseBoolean(value));
-                break;
-            case CFG_HOTBAR_SEPARATE_ICON_OPACITY:
-                manager.setHotbarSeparateIconOpacityEnabled(parseBoolean(value));
-                InbuiltOverlayManager hotbarToggleManager = InbuiltOverlayManager.getInstance();
-                if (hotbarToggleManager != null) hotbarToggleManager.applyConfigurationChanges(mod.getId());
-                break;
-            case CFG_HOTBAR_ICON_OPACITY:
-                manager.setHotbarIconOpacity(parseInt(value, manager.getHotbarIconOpacity()));
-                InbuiltOverlayManager hotbarOpacityManager = InbuiltOverlayManager.getInstance();
-                if (hotbarOpacityManager != null) hotbarOpacityManager.applyConfigurationChanges(mod.getId());
                 break;
             default:
                 break;

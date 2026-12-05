@@ -16,8 +16,6 @@ public final class HotbarSlotOverlay extends BaseOverlayButton {
     private HotbarSlotDrawable drawable;
     private volatile boolean iconsEnabled;
     private volatile boolean countsEnabled;
-    private volatile boolean separateIconOpacity;
-    private volatile int iconOpacity = 100;
     private boolean visualUpdatePosted;
     private final android.os.Handler visualHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable refreshVisual = () -> {
@@ -178,14 +176,11 @@ public final class HotbarSlotOverlay extends BaseOverlayButton {
         InbuiltModManager manager = InbuiltModManager.getInstance(activity);
         iconsEnabled = manager.isHotbarItemIconsEnabled();
         countsEnabled = manager.isHotbarItemCountsEnabled();
-        separateIconOpacity = manager.isHotbarSeparateIconOpacityEnabled();
-        iconOpacity = manager.getHotbarIconOpacity();
     }
 
     private void syncNativeState() {
         HotbarSlotMod.setSlotState(slot - 1, nativeX, nativeY, nativeWidth, nativeHeight,
-                nativeSurfaceWidth, nativeSurfaceHeight,
-                separateIconOpacity ? iconOpacity / 100f : getButtonOpacity(), renderVisible, pressed);
+                nativeSurfaceWidth, nativeSurfaceHeight, getButtonOpacity(), renderVisible, pressed);
     }
 
     private void sendSlotKey(boolean down) {
@@ -205,9 +200,6 @@ public final class HotbarSlotOverlay extends BaseOverlayButton {
                 countsEnabled, itemCount);
         ImageButton button = (ImageButton) overlayView;
         button.setScaleType(ImageButton.ScaleType.FIT_CENTER);
-        drawable.setAlpha(Math.round(getButtonOpacity() * 255f));
-        // Keep the Android view fully opaque: the drawable background and native item icon
-        // renderer now receive independent alpha values.
-        button.setAlpha(1f);
+        button.setAlpha(getButtonOpacity());
     }
 }
