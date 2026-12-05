@@ -30,5 +30,5 @@ add_library(leviworld SHARED
 target_include_directories(leviworld PRIVATE vendor/nbt/include vendor/nbt/src vendor/binarystream/include)
 target_compile_features(leviworld PRIVATE cxx_std_23)
 target_compile_options(leviworld PRIVATE -fexceptions -frtti -fvisibility=hidden -fvisibility-inlines-hidden)
-target_link_libraries(leviworld PRIVATE leveldb z)
+target_link_libraries(leviworld PRIVATE leveldb z dl)
 target_link_options(leviworld PRIVATE -Wl,--exclude-libs,ALL -Wl,-Bsymbolic -Wl,-z,max-page-size=16384)
