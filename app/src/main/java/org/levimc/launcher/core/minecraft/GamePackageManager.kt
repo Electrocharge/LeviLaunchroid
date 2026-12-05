@@ -596,6 +596,9 @@ class GamePackageManager private constructor(
             add("libfmod.so")
             add("libMediaDecoders_Android.so")
             if (MinecraftVersion.isAtLeast(versionName, "1.26.70.00")) add("libMallocRedirect.so")
+            // Minecraft 1.26.60+ declares PairIPCore as a hard DT_NEEDED dependency.
+            // Extract and load it before libminecraftpe.so so Android can resolve the dependency.
+            if (MinecraftVersion.isAtLeast(versionName, "1.26.60.00")) add("libpairipcore.so")
             add("libminecraftpe.so")
         }.toTypedArray()
 
