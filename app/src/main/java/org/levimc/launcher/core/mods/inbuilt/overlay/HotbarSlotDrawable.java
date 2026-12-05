@@ -73,11 +73,10 @@ final class HotbarSlotDrawable extends Drawable {
         canvas.translate(bounds.left, bounds.top);
         canvas.scale(bounds.width() / 512f, bounds.height() / 512f);
         Bitmap base = pressed ? pressedBase : normalBase;
-        if (base != null) {
-            int background = canvas.save();
-            if (showIcon) canvas.clipOutRect(93f, 93f, 419f, 396f);
+        // Item icons should render on their own with no slot artwork or grey backing.
+        // Keep the normal/pressed button artwork only for numbered slots.
+        if (base != null && !showIcon) {
             canvas.drawBitmap(base, 0f, 0f, bitmapPaint);
-            canvas.restoreToCount(background);
         }
         if (!showIcon) {
             numberPaint.setColor(pressed ? Color.rgb(230, 230, 230) : Color.BLACK);
