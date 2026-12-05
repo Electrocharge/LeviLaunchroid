@@ -1,4 +1,5 @@
 #include <jni.h>
+#include <dlfcn.h>
 #include <nbt/NBT.hpp>
 #include <nbt/detail/CompressionUtils.hpp>
 #include <nbt/detail/SnbtDeserializer.hpp>
@@ -364,4 +365,25 @@ Java_org_levimc_launcher_core_content_leveldb_WorldDatabase_writeNative(JNIEnv* 
         }
         std::lock_guard lock(dbMutex);leveldb::WriteOptions w;w.sync=true;status(database(handle).db->Write(w,&batch));
     }catch(const JavaError&){}catch(const std::exception& ex){fail(e,ex);}
+}
+
+
+// Map a dependency into the process without invoking its JNI_OnLoad.
+// PairIP's JNI_OnLoad is only valid when Minecraft itself initialises it.
+extern "C" JNIEXPORT jstring JNICALL
+Java_org_levimc_launcher_preloader_NativeMapper_nativeDlopenGlobal(
+        JNIEnv* env, jclass, jstring absolutePath) {
+    if (absolutePath == nullptr) {
+        return env->NewStringUTF("Native library path is null");
+    }
+    const char* path = env->GetStringUTFChars(absolutePath, nullptr);
+    if (path == nullptr) {
+        return nullptr; // Preserve the pending JNI exception.
+    }
+    dlerror();
+    void* handle = dlopen(path, RTLD_NOW | RTLD_GLOBAL);
+    const char* error = handle == nullptr ? dlerror() : nullptr;
+    jstring result = error == nullptr ? nullptr : env->NewStringUTF(error);
+    env->ReleaseStringUTFChars(absolutePath, path);
+    return result;
 }
