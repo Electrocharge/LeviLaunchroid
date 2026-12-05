@@ -9,6 +9,7 @@ import org.levimc.launcher.core.minecraft.LauncherApplication
 import androidx.core.content.edit
 import android.widget.Toast
 import android.view.Gravity
+import android.util.Log
 import org.levimc.launcher.R
 import androidx.annotation.Keep
 
@@ -16,6 +17,8 @@ import androidx.annotation.Keep
 object NativeBridgeHelper {
     @Volatile
     private var gxcoreLoaded = false
+    @Volatile
+    private var gxcoreLoadError: String? = null
 
     @JvmStatic
     fun getAppContext(): Context {
@@ -35,11 +38,18 @@ object NativeBridgeHelper {
                     System.loadLibrary("gxcore")
                     gxcoreLoaded = true
                     true
-                } catch (_: Throwable) {
+                } catch (error: Throwable) {
+                    gxcoreLoadError = error.javaClass.name + ": " + (error.message ?: "no error message")
+                    Log.e("NativeBridgeHelper", "Unable to load libgxcore.so", error)
                     false
                 }
             }
         }
+    }
+
+    @JvmStatic
+    fun getGxCoreLoadError(): String {
+        return gxcoreLoadError ?: "No native loading error was recorded"
     }
 
     @JvmStatic
