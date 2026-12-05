@@ -44,6 +44,7 @@ public class InbuiltModManager {
     private static final String KEY_OVERLAY_SHOW_EVERYWHERE_PREFIX = "overlay_show_everywhere_";
     private static final String KEY_HOTBAR_ITEM_ICONS = "hotbar_item_icons";
     private static final String KEY_HOTBAR_ITEM_COUNTS = "hotbar_item_counts";
+    private static final String KEY_QUICK_DROP_ALL = "quick_drop_all";
     private static final String KEY_HOTBAR_SLOT_ENABLED_PREFIX = "hotbar_slot_enabled_";
     private static final int DEFAULT_OVERLAY_BUTTON_SIZE = 56;
     private static final int DEFAULT_OVERLAY_OPACITY = 100;
@@ -380,6 +381,14 @@ public class InbuiltModManager {
     public void setGyroDeadzone(int deadzone) {
         prefs.edit().putInt(KEY_GYRO_DEADZONE, Math.max(0, Math.min(100, deadzone))).apply();
     }
+    public boolean isQuickDropAllEnabled() {
+        return prefs.getBoolean(KEY_QUICK_DROP_ALL, false);
+    }
+
+    public void setQuickDropAllEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_QUICK_DROP_ALL, enabled).apply();
+    }
+
     public boolean isHotbarItemIconsEnabled() {
         return prefs.getBoolean(KEY_HOTBAR_ITEM_ICONS, false);
     }
