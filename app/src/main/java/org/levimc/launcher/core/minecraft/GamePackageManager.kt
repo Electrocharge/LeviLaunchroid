@@ -475,8 +475,12 @@ class GamePackageManager private constructor(
     ): List<LibraryLoadResult> {
         val needsGxCore = NativeImageGuard.isNativeImagePreparationRequired() ||
             MinecraftVersion.isAtLeast(gameVersionName, "1.26.70.00")
-        val allLibs = requiredLibs + BUNDLED_LIBRARIES.filterNot {
-            normalizeLibraryName(it) == "gxcore" && !needsGxCore
+        // PairIP is a DT_NEEDED dependency, not a Java-loadable library: its JNI_OnLoad
+        // aborts when System.load() is called by the launcher. NativeMapper maps it with
+        // dlopen(RTLD_NOW | RTLD_GLOBAL) before any Minecraft library is opened.
+        val allLibs = (requiredLibs + BUNDLED_LIBRARIES).filterNot {
+            normalizeLibraryName(it) == "pairipcore" ||
+                (normalizeLibraryName(it) == "gxcore" && !needsGxCore)
         }
         val loadableLibs = allLibs.filterNot { lib ->
             val libName = normalizeLibraryName(lib)
