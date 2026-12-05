@@ -12,6 +12,7 @@ import org.levimc.launcher.core.mods.Mod
 import org.levimc.launcher.core.mods.ModManager
 import org.levimc.launcher.core.mods.ModNativeLoader
 import org.levimc.launcher.core.versions.GameVersion
+import org.levimc.launcher.preloader.NativeMapper
 import org.levimc.launcher.preloader.PreloaderInput
 import org.levimc.launcher.preloader.PreloaderSignatureRulesManager
 import org.levimc.launcher.settings.FeatureSettings
@@ -87,6 +88,20 @@ object MinecraftRuntimePreparer {
         listener.onProgress(12, "Preparing game files")
         val gameManager = GamePackageManager.getInstance(context.applicationContext, version, trace, null)
         trace.milestone("Game files ready")
+
+        // Minecraft 1.26.60+ links PairIPCore as a DT_NEEDED dependency.
+        // Do not System.load() it: its JNI_OnLoad is only valid when Minecraft loads it.
+        // Map it globally without JNI initialisation so libminecraftpe.so can resolve it.
+        if (MinecraftVersion.isAtLeast(version.versionCode, "1.26.60.00")) {
+            val pairIpPath = gameManager.resolveLibraryPath("pairipcore")
+                ?: throw RuntimeException("libpairipcore.so not found in the Minecraft library cache")
+            NativeMapper.dlopenGlobal(pairIpPath)?.let { error ->
+                trace.error("PairIP dependency mapping failed", error)
+                throw RuntimeException("Failed to map libpairipcore.so: $error")
+            }
+            trace.mark("PairIP dependency mapped", pairIpPath)
+            listener.onLog("Mapped native dependency: libpairipcore.so")
+        }
         LauncherBackgroundController.awaitShutdown()
 
         listener.onProgress(26, "Preparing launch")
