@@ -301,6 +301,16 @@ public final class InbuiltModuleProvider {
                     UnifiedMod.ConfigType.TOGGLE,
                     "false", "", "",
                     String.valueOf(manager.isHotbarItemCountsEnabled())));
+            configs.add(config(CFG_HOTBAR_SEPARATE_ICON_OPACITY,
+                    context.getString(R.string.mod_config_hotbar_separate_icon_opacity),
+                    UnifiedMod.ConfigType.TOGGLE,
+                    "false", "", "",
+                    String.valueOf(manager.isHotbarSeparateIconOpacityEnabled())));
+            configs.add(config(CFG_HOTBAR_ICON_OPACITY,
+                    context.getString(R.string.mod_config_hotbar_icon_opacity),
+                    UnifiedMod.ConfigType.SLIDER_INT,
+                    "100", "0", "100",
+                    String.valueOf(manager.getHotbarIconOpacity()), CFG_HOTBAR_SEPARATE_ICON_OPACITY));
             for (int slot = 1; slot <= 9; slot++) {
                 String enabledKey = hotbarSlotConfigKey(slot, CFG_HOTBAR_SLOT_ENABLED);
                 String overlayKey = ModIds.HOTBAR_SLOT + ":" + slot;
@@ -503,6 +513,16 @@ public final class InbuiltModuleProvider {
                 break;
             case CFG_HOTBAR_ITEM_COUNTS:
                 manager.setHotbarItemCountsEnabled(parseBoolean(value));
+                break;
+            case CFG_HOTBAR_SEPARATE_ICON_OPACITY:
+                manager.setHotbarSeparateIconOpacityEnabled(parseBoolean(value));
+                InbuiltOverlayManager hotbarToggleManager = InbuiltOverlayManager.getInstance();
+                if (hotbarToggleManager != null) hotbarToggleManager.applyConfigurationChanges(mod.getId());
+                break;
+            case CFG_HOTBAR_ICON_OPACITY:
+                manager.setHotbarIconOpacity(parseInt(value, manager.getHotbarIconOpacity()));
+                InbuiltOverlayManager hotbarOpacityManager = InbuiltOverlayManager.getInstance();
+                if (hotbarOpacityManager != null) hotbarOpacityManager.applyConfigurationChanges(mod.getId());
                 break;
             default:
                 break;
