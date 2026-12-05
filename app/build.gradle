@@ -144,6 +144,9 @@ android {
         }
         beta {
             initWith release
+            // Give the beta a distinct Android package so it can be installed
+            // alongside the stable release without replacing it.
+            applicationIdSuffix ".beta"
             minifyEnabled true
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
