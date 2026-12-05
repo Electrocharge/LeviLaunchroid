@@ -130,6 +130,36 @@ jobs:
           PY
           echo "HAS_GOOGLE_SERVICES=true" >> "$GITHUB_ENV"
 
+      - name: Prepare Beta Google Services configuration
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/beta
+          python3 - <<'PY'
+          import copy
+          import json
+
+          path = "app/google-services.json"
+          with open(path, encoding="utf-8") as fp:
+              data = json.load(fp)
+
+          stable_package = "org.levimc.launcher"
+          beta_package = "org.levimc.launcher.beta"
+          stable_client = next(
+              client for client in data.get("client", [])
+              if client.get("client_info", {})
+                  .get("android_client_info", {})
+                  .get("package_name") == stable_package
+          )
+
+          beta_client = copy.deepcopy(stable_client)
+          beta_client["client_info"]["android_client_info"]["package_name"] = beta_package
+          beta_data = copy.deepcopy(data)
+          beta_data["client"] = [beta_client]
+
+          with open("app/src/beta/google-services.json", "w", encoding="utf-8") as fp:
+              json.dump(beta_data, fp, indent=2)
+          PY
+
       - name: Detect optional release credentials
         env:
           SIGNING_KEY_STORE: ${{ secrets.SIGNING_KEY_STORE }}
