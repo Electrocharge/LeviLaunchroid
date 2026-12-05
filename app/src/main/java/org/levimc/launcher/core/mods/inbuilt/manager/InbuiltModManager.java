@@ -44,6 +44,8 @@ public class InbuiltModManager {
     private static final String KEY_OVERLAY_SHOW_EVERYWHERE_PREFIX = "overlay_show_everywhere_";
     private static final String KEY_HOTBAR_ITEM_ICONS = "hotbar_item_icons";
     private static final String KEY_HOTBAR_ITEM_COUNTS = "hotbar_item_counts";
+    private static final String KEY_HOTBAR_SEPARATE_ICON_OPACITY = "hotbar_separate_icon_opacity";
+    private static final String KEY_HOTBAR_ICON_OPACITY = "hotbar_icon_opacity";
     private static final String KEY_QUICK_DROP_ALL = "quick_drop_all";
     private static final String KEY_HOTBAR_SLOT_ENABLED_PREFIX = "hotbar_slot_enabled_";
     private static final int DEFAULT_OVERLAY_BUTTON_SIZE = 56;
@@ -403,6 +405,22 @@ public class InbuiltModManager {
 
     public void setHotbarItemCountsEnabled(boolean enabled) {
         prefs.edit().putBoolean(KEY_HOTBAR_ITEM_COUNTS, enabled).apply();
+    }
+
+    public boolean isHotbarSeparateIconOpacityEnabled() {
+        return prefs.getBoolean(KEY_HOTBAR_SEPARATE_ICON_OPACITY, false);
+    }
+
+    public void setHotbarSeparateIconOpacityEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_HOTBAR_SEPARATE_ICON_OPACITY, enabled).apply();
+    }
+
+    public int getHotbarIconOpacity() {
+        return Math.max(0, Math.min(100, prefs.getInt(KEY_HOTBAR_ICON_OPACITY, 100)));
+    }
+
+    public void setHotbarIconOpacity(int opacity) {
+        prefs.edit().putInt(KEY_HOTBAR_ICON_OPACITY, Math.max(0, Math.min(100, opacity))).apply();
     }
 
     public boolean isHotbarSlotEnabled(int slot) {
