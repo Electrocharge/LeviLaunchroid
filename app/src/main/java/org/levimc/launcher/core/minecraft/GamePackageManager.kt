@@ -473,7 +473,11 @@ class GamePackageManager private constructor(
         progressEnd: Int = 74,
         excludeReasons: Map<String, String> = emptyMap()
     ): List<LibraryLoadResult> {
-        val allLibs = requiredLibs + BUNDLED_LIBRARIES
+        val needsGxCore = NativeImageGuard.isNativeImagePreparationRequired() ||
+            MinecraftVersion.isAtLeast(gameVersionName, "1.26.70.00")
+        val allLibs = requiredLibs + BUNDLED_LIBRARIES.filterNot {
+            normalizeLibraryName(it) == "gxcore" && !needsGxCore
+        }
         val loadableLibs = allLibs.filterNot { lib ->
             val libName = normalizeLibraryName(lib)
             excludeLibs.contains(libName) || excludeLibs.contains(lib)

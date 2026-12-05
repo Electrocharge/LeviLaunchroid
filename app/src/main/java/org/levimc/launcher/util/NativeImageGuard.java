@@ -1,5 +1,8 @@
 package org.levimc.launcher.util;
 
+import android.system.Os;
+import android.system.OsConstants;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
@@ -12,11 +15,28 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class NativeImageGuard {
     public static final String TOKEN = "img_v5";
     private static final ConcurrentHashMap<String, FileState> CLEAN_FILES = new ConcurrentHashMap<>();
+    private static final boolean NATIVE_IMAGE_PREPARATION_REQUIRED = detectNativeImagePreparationRequirement();
 
     private NativeImageGuard() {
     }
 
+    private static boolean detectNativeImagePreparationRequirement() {
+        try {
+            return Os.sysconf(OsConstants._SC_PAGE_SIZE) >= 16384L;
+        } catch (Throwable ignored) {
+            // Fail closed: if page size cannot be detected, retain the upstream preparation path.
+            return true;
+        }
+    }
+
+    public static boolean isNativeImagePreparationRequired() {
+        return NATIVE_IMAGE_PREPARATION_REQUIRED;
+    }
+
     public static boolean shouldProcess(File soFile) {
+        if (!NATIVE_IMAGE_PREPARATION_REQUIRED) {
+            return false;
+        }
         if (soFile == null || !soFile.isFile() || soFile.length() == 0) {
             return false;
         }
@@ -50,6 +70,22 @@ public final class NativeImageGuard {
         if (!stagedFile.isFile() || stagedFile.length() == 0) {
             throw new IOException("Native library is empty: " + output.getName());
         }
+        if (!NATIVE_IMAGE_PREPARATION_REQUIRED) {
+            try (RandomAccessFile file = new RandomAccessFile(stagedFile, "rw")) {
+                file.getFD().sync();
+            }
+            if (!stagedFile.setReadOnly()) {
+                throw new IOException("Failed to keep native library read-only: " + output.getName());
+            }
+            try {
+                Files.move(stagedFile.toPath(), output.toPath(),
+                        StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException error) {
+                Files.move(stagedFile.toPath(), output.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
+            markClean(output);
+            return;
+        }
         if (!NativeBridgeHelper.ensureGxCoreLoaded()) {
             throw new IOException("Failed to load native image preparation: " + NativeBridgeHelper.getGxCoreLoadError());
         }
@@ -74,6 +110,10 @@ public final class NativeImageGuard {
     private static boolean process(File soFile, boolean ignoreMarker) {
         if (soFile == null || !soFile.isFile() || soFile.length() == 0) {
             return false;
+        }
+        if (!NATIVE_IMAGE_PREPARATION_REQUIRED) {
+            markClean(soFile);
+            return true;
         }
         if (!NativeBridgeHelper.ensureGxCoreLoaded()) {
             return false;
@@ -138,6 +178,9 @@ public final class NativeImageGuard {
     }
 
     private static boolean scan(File soFile) {
+        if (!NATIVE_IMAGE_PREPARATION_REQUIRED) {
+            return false;
+        }
         if (!NativeBridgeHelper.ensureGxCoreLoaded()) {
             return false;
         }
