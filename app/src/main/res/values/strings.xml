@@ -1132,4 +1132,6 @@
     <string name="screenshot_saved">Screenshot saved</string>
     <string name="backup_select_downloads">Select the Downloads folder to save backups in Downloads/LeviLauncher/Backups.</string>
     <string name="mod_config_quick_drop_all">Drop all</string>
+    <string name="mod_config_hotbar_separate_icon_opacity">Separate Icon opacity</string>
+    <string name="mod_config_hotbar_icon_opacity">Icon opacity</string>
 </resources>
