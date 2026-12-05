@@ -82,6 +82,10 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
     private static boolean mHasStoragePermission ;
     private static boolean mHasReadMediaImagesPermission;
     public static MainActivity mInstance;
+    private boolean mLeviKeepRunningInBackground = false;
+    private boolean mLeviSuppressedGameActivityPause = false;
+    private boolean mLeviSuppressedGameActivityStop = false;
+    private boolean mLeviSuppressedGameActivityFocusLoss = false;
     Class SystemProperties;
     private ClipboardManager clipboardManager;
     Method getPropMethod;
@@ -428,6 +432,10 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
 
     public CrashManager initializeCrashManager(String crashDumpFolder, String sessionId) {
         return new CrashManager();
+    }
+
+    public void installJavaExceptionHandler(boolean useSentry, SentryBuildConfig config) {
+        // LauncherApplication installs the Java crash handler for this process.
     }
 
     private void reportSurfaceSize(int width, int height) {
@@ -1368,6 +1376,15 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
         return PreferenceManager.getDefaultSharedPreferences(this).getString("profileId", "");
     }
 
+    boolean isAndroidPc() {
+        return getWindow().getContext().getPackageManager().hasSystemFeature("android.hardware.type.pc");
+    }
+
+    public boolean hasSystemFeature(String featureName) {
+        return getPackageManager().hasSystemFeature(featureName);
+    }
+
+
     public String getProfileName() {
         return PreferenceManager.getDefaultSharedPreferences(this).getString("profileName", "");
     }
@@ -1629,9 +1646,91 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
         );
     }
 
+    public void setLeviKeepRunningInBackground(boolean enabled) {
+        mLeviKeepRunningInBackground = enabled;
+        com.microsoft.xal.androidjava.PresenceManager.setLeviKeepRunningInBackground(enabled);
+        if (!enabled) {
+            mLeviSuppressedGameActivityPause = false;
+            mLeviSuppressedGameActivityStop = false;
+            mLeviSuppressedGameActivityFocusLoss = false;
+        }
+    }
+
+    public boolean isLeviKeepRunningInBackground() {
+        return mLeviKeepRunningInBackground;
+    }
+
+    @Override
+    protected void onPauseNative(long handle) {
+        if (mLeviKeepRunningInBackground && !isFinishing()) {
+            mLeviSuppressedGameActivityPause = true;
+            Log.d("LeviBackground", "Suppressed GameActivity native pause");
+            return;
+        }
+        super.onPauseNative(handle);
+    }
+
+    @Override
+    protected void onResumeNative(long handle) {
+        if (mLeviSuppressedGameActivityPause) {
+            mLeviSuppressedGameActivityPause = false;
+            Log.d("LeviBackground", "Suppressed paired GameActivity native resume");
+            return;
+        }
+        super.onResumeNative(handle);
+    }
+
+    @Override
+    protected void onStopNative(long handle) {
+        if (mLeviKeepRunningInBackground && !isFinishing()) {
+            mLeviSuppressedGameActivityStop = true;
+            Log.d("LeviBackground", "Suppressed GameActivity native stop");
+            return;
+        }
+        super.onStopNative(handle);
+    }
+
+    @Override
+    protected void onStartNative(long handle) {
+        if (mLeviSuppressedGameActivityStop) {
+            mLeviSuppressedGameActivityStop = false;
+            Log.d("LeviBackground", "Suppressed paired GameActivity native start");
+            return;
+        }
+        super.onStartNative(handle);
+    }
+
+    @Override
+    protected void onWindowFocusChangedNative(long handle, boolean focused) {
+        if (mLeviKeepRunningInBackground) {
+            if (!focused) {
+                mLeviSuppressedGameActivityFocusLoss = true;
+                Log.d("LeviBackground", "Suppressed GameActivity native focus loss");
+                return;
+            }
+            if (mLeviSuppressedGameActivityFocusLoss) {
+                mLeviSuppressedGameActivityFocusLoss = false;
+                Log.d("LeviBackground", "Suppressed paired GameActivity native focus gain");
+                return;
+            }
+        }
+        super.onWindowFocusChangedNative(handle, focused);
+    }
+
+    @Override
+    protected void onTrimMemoryNative(long handle, int level) {
+        if (mLeviKeepRunningInBackground && level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            Log.d("LeviBackground", "Suppressed UI-hidden trim callback");
+            return;
+        }
+        super.onTrimMemoryNative(handle, level);
+    }
+
     @Override
     public void onPause() {
-        nativeSuspend();
+        if (!mLeviKeepRunningInBackground || isFinishing()) {
+            nativeSuspend();
+        }
         super.onPause();
         if (isFinishing()) {
             nativeShutdown();
@@ -1640,7 +1739,9 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
 
     @Override
     protected void onStop() {
-        nativeStopThis();
+        if (!mLeviKeepRunningInBackground || isFinishing()) {
+            nativeStopThis();
+        }
         super.onStop();
 
         for (ActivityListener activityListener : this.mActivityListeners) {
@@ -1959,6 +2060,12 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
         return getIntent().getBooleanExtra("IS_BROWSERSTACK", false);
     }
 
+    public boolean hasLaunchOptionsFile() {
+        Intent intent = getIntent();
+        String stringExtra = intent != null ? intent.getStringExtra("SET_OPTIONS_FILE") : null;
+        return (stringExtra == null || stringExtra.isEmpty()) ? false : true;
+    }
+
     public boolean isTTSInstalled() {
         for (AccessibilityServiceInfo accessibilityServiceInfo : ((AccessibilityManager) getSystemService(Context.ACCESSIBILITY_SERVICE)).getInstalledAccessibilityServiceList()) {
             if ((accessibilityServiceInfo.feedbackType & 1) != 0) {
@@ -2033,15 +2140,19 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
     }
 
     public boolean supportsSizeQuery(String path) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            try {
-                getApplicationContext().getSystemService(StorageManager.class).getUuidForPath(new File(path));
-                return true;
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+        if (path == null || path.isEmpty() || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return false;
         }
-        return false;
+        StorageManager storageManager = getApplicationContext().getSystemService(StorageManager.class);
+        if (storageManager == null) {
+            return false;
+        }
+        try {
+            storageManager.getUuidForPath(new File(path));
+            return true;
+        } catch (IOException ignored) {
+            return false;
+        }
     }
 
     public long getAllocatableBytes(String path) {

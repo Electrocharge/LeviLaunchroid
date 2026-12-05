@@ -272,6 +272,10 @@
     <!-- Sort all other languages alphabetically by their display name. -->
     <string name="language">ngôn ngữ (Language)</string>
     <string name="english">Tiếng Anh (English)</string>
+    <string name="arabic">العربية الفصحى (Arabic)</string>
+    <string name="bangla">বাংলা (Bangla)</string>
+    <string name="korean">한국어 (Korean)</string>
+    <string name="thai">ไทย (Thai)</string>
     <string name="chinese">简体中文 (Chinese)</string>
     <string name="french">Français (French)</string>
     <string name="hindi">हिन्दी (Hindi)</string>
@@ -621,6 +625,12 @@
     <string name="dialog_message_exit_app">Bạn có chắc chắn muốn thoát ra không?</string>
     <string name="dialog_positive_exit">Thoát</string>
     <string name="show_logcat_overlay">Lớp phủ Logcat</string>
+    <string name="foreground_service">Dịch vụ tiền cảnh</string>
+    <string name="foreground_service_desc">Giữ Minecraft tiếp tục chạy khi bạn chuyển ứng dụng bằng cách ngăn Bedrock tạm dừng phiên đang hoạt động và giữ tiến trình, CPU cùng Wi-Fi luôn hoạt động.</string>
+    <string name="foreground_service_warning">Lưu ý: Có thể khiến điện thoại nóng nhanh hơn và tăng mức sử dụng pin.</string>
+    <string name="foreground_service_channel">Bảo vệ Minecraft khi chạy nền</string>
+    <string name="foreground_service_notification_title">Minecraft đang được giữ hoạt động</string>
+    <string name="foreground_service_notification_text">Chế độ nền của Minecraft đang hoạt động. CPU và quyền truy cập mạng được duy trì cho phiên hiện tại.</string>
 
 
 
@@ -671,6 +681,9 @@
     <string name="zoom_keybind_tap_to_change">Chạm để thay đổi</string>
     <string name="inbuilt_mod_fps_display">Hiển thị FPS</string>
     <string name="inbuilt_mod_fps_display_desc">Hiển thị số khung hình hiện tại mỗi giây.</string>
+    <string name="inbuilt_mod_fps_unlocker">Mở khóa FPS</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">Cho phép vượt giới hạn FPS của VSync.</string>
+    <string name="mod_config_target_fps">FPS mục tiêu (0 = không giới hạn)</string>
     <string name="inbuilt_mod_cps_display">Hiển thị CPS</string>
     <string name="inbuilt_mod_cps_display_desc">Hiển thị số lần nhấp chuột mỗi giây</string>
     <string name="inbuilt_mod_snaplook">Snaplook</string>

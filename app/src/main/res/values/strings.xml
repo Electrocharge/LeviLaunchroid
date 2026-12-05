@@ -272,6 +272,10 @@
     <!-- Sort all other languages alphabetically by their display name. -->
     <string name="language">Language</string>
     <string name="english">English</string>
+    <string name="arabic">العربية الفصحى (Arabic)</string>
+    <string name="bangla">বাংলা (Bangla)</string>
+    <string name="korean">한국어 (Korean)</string>
+    <string name="thai">ไทย (Thai)</string>
     <string name="chinese">简体中文 (Chinese)</string>
     <string name="french">Français (French)</string>
     <string name="hindi">हिन्दी (Hindi)</string>
@@ -622,6 +626,12 @@
     <string name="dialog_message_exit_app">Are you sure you want to exit?</string>
     <string name="dialog_positive_exit">Exit</string>
     <string name="show_logcat_overlay">Logcat overlay</string>
+    <string name="foreground_service">Foreground service</string>
+    <string name="foreground_service_desc">Keep Minecraft running when you switch apps by preventing Bedrock from suspending the active session and keeping the process, CPU, and Wi-Fi active.</string>
+    <string name="foreground_service_warning">Note: May make your phone heat up faster and increase battery usage.</string>
+    <string name="foreground_service_channel">Minecraft background protection</string>
+    <string name="foreground_service_notification_title">Minecraft is being kept active</string>
+    <string name="foreground_service_notification_text">Minecraft background mode is active. CPU and network access are being kept available for the current session.</string>
 
 
 
@@ -672,6 +682,9 @@
     <string name="zoom_keybind_tap_to_change">Tap to change</string>
     <string name="inbuilt_mod_fps_display">FPS Display</string>
     <string name="inbuilt_mod_fps_display_desc">Shows current frames per second</string>
+    <string name="inbuilt_mod_fps_unlocker">FPS Unlocker</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">Unlocks frame rate beyond VSync.</string>
+    <string name="mod_config_target_fps">Target FPS (0 = unlimited)</string>
     <string name="inbuilt_mod_cps_display">CPS Display</string>
     <string name="inbuilt_mod_cps_display_desc">Shows clicks per second</string>
     <string name="inbuilt_mod_snaplook">Snaplook</string>
