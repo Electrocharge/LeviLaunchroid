@@ -3,6 +3,8 @@ package org.levimc.launcher.core.mods.inbuilt;
 import android.app.Activity;
 import android.os.Looper;
 
+import androidx.annotation.Keep;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -13,6 +15,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 
+@Keep
 public final class NotEnoughButtonsBridge {
     private static volatile WeakReference<Activity> activityReference = new WeakReference<>(null);
 
