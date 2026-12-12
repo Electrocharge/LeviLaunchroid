@@ -280,8 +280,6 @@ final class RuntimeConfigView {
                 if (!selectedCategory.equals(node.category)) continue;
                 if ("section".equals(node.type) && matchesNodeSearch(node, query)) {
                     matchingSections.add(node.id);
-                } else if (!node.section.isEmpty() && matchesNodeSearch(node, query)) {
-                    matchingSections.add(node.section);
                 }
             }
         }
