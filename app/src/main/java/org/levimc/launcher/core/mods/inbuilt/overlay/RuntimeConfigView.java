@@ -72,6 +72,7 @@ final class RuntimeConfigView {
     private final Set<String> collapsedSections = new HashSet<>();
     private RuntimeConfigSchema schema;
     private String selectedCategory = "";
+    private String nodeSearchQuery = "";
     private long revision;
     private RecyclerView categoryRecycler;
     private RecyclerView contentRecycler;
@@ -272,10 +273,32 @@ final class RuntimeConfigView {
 
     private void refreshNodes() {
         if (schema == null || nodeAdapter == null) return;
+        String query = nodeSearchQuery.trim().toLowerCase(Locale.ROOT);
+        Set<String> matchingSections = new HashSet<>();
+        if (!query.isEmpty()) {
+            for (RuntimeConfigSchema.Node node : schema.nodes) {
+                if (!selectedCategory.equals(node.category)) continue;
+                if ("section".equals(node.type) && matchesNodeSearch(node, query)) {
+                    matchingSections.add(node.id);
+                } else if (!node.section.isEmpty() && matchesNodeSearch(node, query)) {
+                    matchingSections.add(node.section);
+                }
+            }
+        }
+
         List<RuntimeConfigSchema.Node> result = new ArrayList<>();
         for (RuntimeConfigSchema.Node node : schema.nodes) {
             if (!selectedCategory.equals(node.category)) continue;
             if (!matches(node.visibleWhen)) continue;
+            if (!query.isEmpty() && !(node.searchable && "text".equals(node.type))) {
+                if ("section".equals(node.type)) {
+                    if (!matchingSections.contains(node.id)) continue;
+                } else if (!node.section.isEmpty()) {
+                    if (!matchingSections.contains(node.section)) continue;
+                } else if (!matchesNodeSearch(node, query)) {
+                    continue;
+                }
+            }
             if (!"section".equals(node.type) && !node.section.isEmpty() && collapsedSections.contains(node.section)) {
                 continue;
             }
@@ -283,6 +306,12 @@ final class RuntimeConfigView {
         }
         nodeAdapter.submit(result);
         categoryAdapter.notifyDataSetChanged();
+    }
+
+    private boolean matchesNodeSearch(RuntimeConfigSchema.Node node, String query) {
+        String searchable = (node.title + " " + node.description + " " + node.key)
+                .toLowerCase(Locale.ROOT);
+        return searchable.contains(query);
     }
 
     private boolean matches(List<RuntimeConfigSchema.Condition> conditions) {
@@ -484,7 +513,10 @@ final class RuntimeConfigView {
                 case "choice": buildChoice(controls, node); break;
                 case "color": buildColor(controls, node); break;
                 case "keybind": buildKeybind(controls, node); break;
-                case "text": buildText(controls, node, false); break;
+                case "text":
+                    if (node.searchable) buildNodeSearch(controls, node);
+                    else buildText(controls, node, false);
+                    break;
             }
         } else {
             if (!"button".equals(node.type)) {
@@ -1003,6 +1035,27 @@ final class RuntimeConfigView {
                     button.setText(keyName(code));
                 }));
         parent.addView(button, matchWidth());
+    }
+
+    private void buildNodeSearch(LinearLayout parent, RuntimeConfigSchema.Node node) {
+        EditText input = new EditText(context);
+        theme.input(input);
+        input.setText(nodeSearchQuery);
+        input.setTextColor(TEXT_PRIMARY);
+        input.setHintTextColor(TEXT_SECONDARY);
+        input.setHint(node.placeholder.isEmpty() ? "Search..." : node.placeholder);
+        input.setSingleLine(true);
+        input.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) {
+                String next = s.toString();
+                if (next.equals(nodeSearchQuery)) return;
+                nodeSearchQuery = next;
+                refreshNodes();
+            }
+        });
+        parent.addView(input, matchWidth());
     }
 
     private void buildText(LinearLayout parent, RuntimeConfigSchema.Node node, boolean multiline) {
