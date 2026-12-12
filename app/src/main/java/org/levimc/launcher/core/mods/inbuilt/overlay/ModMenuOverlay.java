@@ -193,6 +193,7 @@ public class ModMenuOverlay {
     
     public ModMenuOverlay(Activity activity) {
         this.activity = activity;
+        org.levimc.launcher.core.mods.inbuilt.NotEnoughButtonsBridge.setActivity(activity);
         this.preferences = new ModMenuPreferences(activity);
         this.theme = new ModMenuTheme(activity);
         this.windowManager = (WindowManager) activity.getSystemService(Activity.WINDOW_SERVICE);
