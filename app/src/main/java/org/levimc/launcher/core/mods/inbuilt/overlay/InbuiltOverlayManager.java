@@ -83,6 +83,7 @@ public class InbuiltOverlayManager {
 
     public InbuiltOverlayManager(Activity activity) {
         this.activity = activity;
+        org.levimc.launcher.core.mods.inbuilt.NotEnoughButtonsBridge.setActivity(activity);
         this.modMenuEnabled = activity.getIntent().getBooleanExtra(MinecraftLauncher.EXTRA_MOD_MENU_ENABLED, true);
         instance = this;
     }
