@@ -344,6 +344,10 @@ public class ModMenuOverlay {
         if (hudEditorDragHandle != null) setupHudEditorDragHandle(hudEditorDragHandle, hudEditorTools);
         View btnHudSave = overlayView.findViewById(R.id.btn_hud_save);
         View btnHudCancel = overlayView.findViewById(R.id.btn_hud_cancel);
+        View btnMinecraftHudEditor = overlayView.findViewById(R.id.btn_minecraft_hud_editor);
+        if (btnMinecraftHudEditor != null) {
+            btnMinecraftHudEditor.setOnClickListener(v -> MinecraftHudEditor.show(activity));
+        }
         View modMenuContainer = overlayView.findViewById(R.id.mod_menu_container);
         hudButtonSizeSeekBar = overlayView.findViewById(R.id.seekbar_hud_button_size);
         hudButtonSizeText = overlayView.findViewById(R.id.text_hud_button_size);
@@ -1359,7 +1363,7 @@ public class ModMenuOverlay {
         View handle = overlayView.findViewById(R.id.hud_editor_drag_handle);
         handle.setBackground(theme.touch(theme.selected, 6, false));
         ((android.widget.ImageView) ((ViewGroup) handle).getChildAt(0)).setImageTintList(ColorStateList.valueOf(theme.secondary));
-        for (int id : new int[]{R.id.btn_hud_save, R.id.btn_hud_reset, R.id.btn_hud_cancel}) {
+        for (int id : new int[]{R.id.btn_hud_save, R.id.btn_hud_reset, R.id.btn_hud_cancel, R.id.btn_minecraft_hud_editor}) {
             ImageButton button = overlayView.findViewById(id);
             button.setBackgroundTintList(null);
             button.setImageTintList(ColorStateList.valueOf(theme.text));

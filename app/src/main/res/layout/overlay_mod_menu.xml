@@ -87,6 +87,7 @@
                     <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_drag_handle" android:importantForAccessibility="no" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:text="@string/mod_menu_hud_editor" android:textSize="12sp" />
                 </LinearLayout>
+                <ImageButton android:id="@+id/btn_minecraft_hud_editor" android:layout_width="38dp" android:layout_height="40dp" android:padding="9dp" android:src="@drawable/ic_hud" android:contentDescription="@string/minecraft_hud_editor" />
                 <ImageButton android:id="@+id/btn_hud_reset" android:layout_width="38dp" android:layout_height="40dp" android:padding="9dp" android:src="@drawable/ic_modmenu_reset" android:contentDescription="@string/reset" />
                 <ImageButton android:id="@+id/btn_hud_save" android:layout_width="38dp" android:layout_height="40dp" android:padding="9dp" android:src="@drawable/ic_modmenu_check" android:contentDescription="@string/save" />
                 <ImageButton android:id="@+id/btn_hud_cancel" android:layout_width="38dp" android:layout_height="40dp" android:padding="9dp" android:src="@drawable/ic_modmenu_close" android:contentDescription="@string/cancel" />
