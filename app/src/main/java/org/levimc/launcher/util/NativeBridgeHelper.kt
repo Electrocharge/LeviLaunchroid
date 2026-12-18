@@ -35,11 +35,26 @@ object NativeBridgeHelper {
                 true
             } else {
                 try {
-                    System.loadLibrary("gxcore")
+                    val library = java.io.File(getAppContext().applicationInfo.nativeLibraryDir, "libgxcore.so")
+                    if (library.isFile && library.canRead()) {
+                        System.load(library.absolutePath)
+                    } else {
+                        // Fall back to the class-loader lookup if Android exposes the library
+                        // through a non-standard native library directory.
+                        System.loadLibrary("gxcore")
+                    }
                     gxcoreLoaded = true
+                    gxcoreLoadError = null
                     true
                 } catch (error: Throwable) {
-                    gxcoreLoadError = error.javaClass.name + ": " + (error.message ?: "no error message")
+                    gxcoreLoadError = buildString {
+                        append(error.javaClass.name)
+                        append(": ")
+                        append(error.message ?: "no error message")
+                        append(" (nativeLibraryDir=")
+                        append(getAppContext().applicationInfo.nativeLibraryDir)
+                        append(')')
+                    }
                     Log.e("NativeBridgeHelper", "Unable to load libgxcore.so", error)
                     false
                 }
@@ -84,7 +99,7 @@ object NativeBridgeHelper {
     @JvmStatic
     fun loadMinecraftRuntime(libraryPath: String, telemetryPath: String?) {
         if (!ensureGxCoreLoaded()) {
-            throw UnsatisfiedLinkError("Failed to load gxcore for the Minecraft runtime")
+            throw UnsatisfiedLinkError("Failed to load gxcore for the Minecraft runtime: " + getGxCoreLoadError())
         }
         nativeLoadMinecraftRuntime(libraryPath, telemetryPath)?.let { error ->
             throw UnsatisfiedLinkError(error)
