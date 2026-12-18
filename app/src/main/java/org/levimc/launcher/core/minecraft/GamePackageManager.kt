@@ -393,7 +393,18 @@ class GamePackageManager private constructor(
     }
 
     private val telemetryLibraryPath by lazy {
-        if (hasBundledTelemetryLibrary()) gxcoreLibraryPath(MAE_SDK) else null
+        if (!hasBundledTelemetryLibrary()) {
+            null
+        } else {
+            // Older fork builds ship maesdk as a standalone JNI library. Prefer that
+            // copy: not every compatible gxcore build contains the appended ZIP bundle.
+            val standalone = File(context.applicationInfo.nativeLibraryDir, MAE_SDK)
+            if (standalone.isFile && standalone.length() > 0L) {
+                standalone.absolutePath
+            } else {
+                gxcoreLibraryPath(MAE_SDK)
+            }
+        }
     }
 
     fun hasBundledTelemetryLibrary(): Boolean = !useBundledMediaDecoder
