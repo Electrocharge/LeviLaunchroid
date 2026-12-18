@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">モッド (%d)</string>
     <string name="mods_section_title">モッド</string>
-    <string name="external_mods_label">外部モッド</string>
     <string name="inbuilt_mods_label">内蔵モッド</string>
     <string name="manage_mods">モッドの管理</string>
     <string name="no_mods_found">モッドが見つかりません</string>
@@ -126,6 +125,7 @@
     <string name="preloader_sigs_update">ランタイムデータを更新</string>
     <string name="preloader_sigs_updating">更新中…</string>
     <string name="preloader_sigs_update_success">ランタイムデータを更新しました</string>
+    <string name="preloader_sigs_already_current">ランタイムデータはすでに最新です</string>
     <string name="preloader_sigs_update_failed">ランタイムデータの更新に失敗しました: %1$s</string>
     <string name="preloader_sigs_no_remote_url">ランタイムデータ更新URLが設定されていません</string>
 
@@ -421,42 +421,6 @@
     <string name="total_mods">Mod総数:</string>
     <string name="enabled_mods">有効化:</string>
     <string name="add_mod">モッドを追加</string>
-    <string name="external_mods">外部 Mod</string>
-    <string name="external_mods_subtitle">Minecraft %1$s 向けコミュニティ Mod</string>
-    <string name="external_mods_no_version">Mod をインストールする前に Minecraft のバージョンを選択してください</string>
-    <string name="external_mods_search_hint">Mod、作者、バージョンを検索…</string>
-    <string name="external_mods_compatible_only">互換性ありのみ</string>
-    <string name="external_mods_all_versions">すべての Minecraft バージョン</string>
-    <string name="external_mods_sort_newest">新しい順</string>
-    <string name="external_mods_sort_name">名前 A–Z</string>
-    <string name="external_mods_empty">このフィルターに一致する Mod はありません</string>
-    <string name="external_mods_load_failed">カタログを更新できませんでした。保存済みのコピーを表示します。</string>
-    <string name="external_mods_refresh">カタログを更新</string>
-    <string name="external_mods_refreshed">カタログを更新しました</string>
-    <string name="external_mods_join_discord">コミュニティ Discord に参加</string>
-    <string name="external_mods_discord_open_failed">Discord の招待を開けるアプリがありません</string>
-    <string name="external_mods_download">%1$s をダウンロード中</string>
-    <string name="external_mods_choose_download">ダウンロードを選択</string>
-    <string name="external_mods_download_file">Mod %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">ダウンロードの検証に失敗しました</string>
-    <string name="external_mods_importing">Mod をインポート中…</string>
-    <string name="external_mods_installed">%1$s をインストールしました</string>
-    <string name="external_mods_install_failed">%1$s をインストールできませんでした: %2$s</string>
-    <string name="external_mods_open_failed">このダウンロードを開けるブラウザーがありません</string>
-    <string name="external_mods_direct_download">直接ダウンロード</string>
-    <string name="external_mods_ad_download">広告付きダウンロード</string>
-    <string name="external_mods_external_link">外部リンク</string>
-    <string name="external_mods_open_link">リンクを開く</string>
-    <string name="external_mods_external_dialog_title">外部ダウンロード</string>
-    <string name="external_mods_ad_dialog_title">広告付きダウンロード</string>
-    <string name="external_mods_external_dialog_message">%1$s は LeviLauncher 外部のダウンロードページを使用します。\n\n1. ［リンクを開く］をタップし、.levipack または .so ファイルをダウンロードします。\n2. LeviLauncher に戻り、［Mod］を開きます。\n3. ［スキャン］をタップします。\n4. インポートしたい Mod の横にある［追加］をタップします。\n\nスキャン対象はメインのダウンロードフォルダーのみです。ブラウザーが別の場所に保存した場合は、ファイルをそこへ移動してください。</string>
-    <string name="external_mods_ad_dialog_message">%1$s は開発者が選んだ広告付きダウンロードページを使用します。LeviLauncher はそのページや広告を管理していません。\n\n1. ［リンクを開く］をタップし、.levipack または .so ファイルをダウンロードします。\n2. LeviLauncher に戻り、［Mod］を開きます。\n3. ［スキャン］をタップします。\n4. インポートしたい Mod の横にある［追加］をタップします。\n\nスキャン対象はメインのダウンロードフォルダーのみです。Mod ファイルだけをダウンロードし、無関係なアプリをインストールしたり通知を許可したりしないでください。</string>
-    <string name="external_mods_by_author">作者: %1$s</string>
-    <string name="external_mods_version">Mod %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">更新</string>
-    <string name="external_mods_installed_button">インストール済み</string>
-    <string name="external_mods_incompatible">非対応</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">モッドの詳細</string>
@@ -489,29 +453,39 @@
     <string name="mod_config_save_failed">設定の保存に失敗しました</string>
     <string name="mod_config_saved">設定を保存しました</string>
     <string name="mod_config_restart_hint">設定ファイルを保存し、.backup ファイルを保持しました。</string>
-    <string name="mod_config_validation_failed">設定の検証に失敗しました</string>
-    <string name="mod_config_invalid_json">無効な JSON</string>
     <string name="mod_config_expand">展開</string>
     <string name="mod_config_collapse">折りたたむ</string>
-    <string name="mod_config_raw_json">元の JSON を編集</string>
-    <string name="mod_config_raw_json_short">JSON</string>
     <string name="mod_config_item_label">項目 %1$s</string>
     <string name="mod_config_object_desc">関連設定のグループ</string>
     <string name="mod_config_array_desc">値のリスト</string>
-    <string name="mod_config_range_prefix">範囲</string>
-    <string name="mod_config_error_number">%1$s は数値である必要があります</string>
-    <string name="mod_config_error_minimum">%1$s は %2$s 以上である必要があります</string>
-    <string name="mod_config_error_maximum">%1$s は %2$s 以下である必要があります</string>
-    <string name="mod_config_error_boolean">%1$s はオンまたはオフである必要があります</string>
-    <string name="mod_config_error_string">%1$s はテキストである必要があります</string>
+    <string name="mod_config_parse_failed">このファイルは編集できません：%s</string>
+    <string name="mod_config_schema_unused">スキーマは使用されません：%s</string>
+    <string name="mod_config_change_rejected">変更は適用されませんでした</string>
+    <string name="mod_config_toml_no_null">TOML ファイルには null を含められません。</string>
+    <string name="mod_config_name_exists">「%s」という設定は既に存在します。</string>
+    <string name="mod_config_name_empty">名前を空にすることはできません。</string>
+    <string name="mod_config_read_only_message">この値は読み取り専用です。</string>
+    <string name="mod_config_edit_failed">変更を適用できませんでした。</string>
+    <string name="mod_config_invalid_number">「%s」は有効な数値ではありません。</string>
+    <string name="mod_config_change_type">型を変更</string>
+    <string name="mod_config_type_string">テキスト</string>
+    <string name="mod_config_type_number">数値</string>
+    <string name="mod_config_type_boolean">オン/オフ</string>
+    <string name="mod_config_type_object">グループ</string>
+    <string name="mod_config_type_array">リスト</string>
+    <string name="mod_config_type_null">Null</string>
+    <string name="mod_config_add_member">設定を追加</string>
+    <string name="mod_config_add_item">項目を追加</string>
+    <string name="mod_config_member_name">名前</string>
+    <string name="mod_config_value_hint">値</string>
+    <string name="mod_config_value">値</string>
+    <string name="mod_config_discard_title">未保存の変更</string>
+    <string name="mod_config_discard_message">保存していない変更を破棄しますか？</string>
+    <string name="mod_config_discard">破棄</string>
     <!-- Mod Configuration -->
     <plurals name="mod_config_files_count">
         <item quantity="one">%d 個の編集可能な設定</item>
         <item quantity="other">%d 個の編集可能な設定</item>
-    </plurals>
-    <plurals name="mod_config_choices_count">
-        <item quantity="one">%d 個の選択肢</item>
-        <item quantity="other">%d 個の選択肢</item>
     </plurals>
     <plurals name="mod_config_items_count">
         <item quantity="one">%d 個の項目</item>
@@ -927,7 +901,6 @@
         <item>インスタンスのアイコンは、そのインスタンスの設定で変更できます。</item>
         <item>Modメニューでモジュールに星を付けると、お気に入りから簡単に探せます。</item>
         <item>Modメニューはタイトルをドラッグして移動、右下の角でサイズ変更できます。</item>
-        <item>外部Modの「対応Modのみ」で、使用中のMinecraftバージョンに絞り込めます。</item>
         <item>NBTデータを編集する前に、ワールドをバックアップしましょう。</item>
     </string-array>
     <!-- Personalization -->

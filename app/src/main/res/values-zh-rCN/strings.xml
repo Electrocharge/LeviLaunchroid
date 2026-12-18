@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">模组 (%d)</string>
     <string name="mods_section_title">模组</string>
-    <string name="external_mods_label">外部模组</string>
     <string name="inbuilt_mods_label">内置模组</string>
     <string name="manage_mods">管理模组</string>
     <string name="no_mods_found">未找到模组</string>
@@ -126,6 +125,7 @@
     <string name="preloader_sigs_update">更新运行时数据</string>
     <string name="preloader_sigs_updating">正在更新…</string>
     <string name="preloader_sigs_update_success">运行时数据已更新</string>
+    <string name="preloader_sigs_already_current">运行时数据已是最新</string>
     <string name="preloader_sigs_update_failed">运行时数据更新失败：%1$s</string>
     <string name="preloader_sigs_no_remote_url">未配置运行时数据更新地址</string>
 
@@ -421,42 +421,6 @@
     <string name="total_mods">模组总数：</string>
     <string name="enabled_mods">已启用：</string>
     <string name="add_mod">添加模组</string>
-    <string name="external_mods">外部模组</string>
-    <string name="external_mods_subtitle">适用于 Minecraft %1$s 的社区模组</string>
-    <string name="external_mods_no_version">安装模组前请选择 Minecraft 版本</string>
-    <string name="external_mods_search_hint">搜索模组、作者或版本…</string>
-    <string name="external_mods_compatible_only">仅显示兼容项</string>
-    <string name="external_mods_all_versions">所有 Minecraft 版本</string>
-    <string name="external_mods_sort_newest">最新</string>
-    <string name="external_mods_sort_name">名称 A–Z</string>
-    <string name="external_mods_empty">没有符合这些筛选条件的模组</string>
-    <string name="external_mods_load_failed">无法刷新目录。正在显示已保存的副本。</string>
-    <string name="external_mods_refresh">刷新目录</string>
-    <string name="external_mods_refreshed">目录已刷新</string>
-    <string name="external_mods_join_discord">加入社区 Discord</string>
-    <string name="external_mods_discord_open_failed">没有应用可以打开 Discord 邀请</string>
-    <string name="external_mods_download">正在下载 %1$s</string>
-    <string name="external_mods_choose_download">选择下载</string>
-    <string name="external_mods_download_file">模组 %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">下载校验失败</string>
-    <string name="external_mods_importing">正在导入模组…</string>
-    <string name="external_mods_installed">已安装 %1$s</string>
-    <string name="external_mods_install_failed">无法安装 %1$s：%2$s</string>
-    <string name="external_mods_open_failed">没有浏览器可以打开此下载</string>
-    <string name="external_mods_direct_download">直接下载</string>
-    <string name="external_mods_ad_download">广告下载</string>
-    <string name="external_mods_external_link">外部链接</string>
-    <string name="external_mods_open_link">打开链接</string>
-    <string name="external_mods_external_dialog_title">外部下载</string>
-    <string name="external_mods_ad_dialog_title">广告支持的下载</string>
-    <string name="external_mods_external_dialog_message">%1$s 使用 LeviLauncher 之外的下载页面。\n\n1. 点击“打开链接”并下载 .levipack 或 .so 文件。\n2. 返回 LeviLauncher 并打开“模组”。\n3. 点击“扫描”。\n4. 点击要导入的模组旁边的“添加”。\n\n扫描仅检查主下载文件夹。如果浏览器将文件保存到了其他位置，请将文件移动到该文件夹。</string>
-    <string name="external_mods_ad_dialog_message">%1$s 使用由其开发者选择的广告支持下载页面。LeviLauncher 不控制该页面或其中的广告。\n\n1. 点击“打开链接”并下载 .levipack 或 .so 文件。\n2. 返回 LeviLauncher 并打开“模组”。\n3. 点击“扫描”。\n4. 点击要导入的模组旁边的“添加”。\n\n扫描仅检查主下载文件夹。只下载模组文件；不要安装无关应用，也不要允许通知。</string>
-    <string name="external_mods_by_author">作者：%1$s</string>
-    <string name="external_mods_version">模组 %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">更新</string>
-    <string name="external_mods_installed_button">已安装</string>
-    <string name="external_mods_incompatible">不兼容</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">模组详情</string>
@@ -467,7 +431,7 @@
     <string name="mod_filename_format">文件：%s</string>
     <string name="mod_enable_status">启用状态</string>
     <string name="mod_icon_content_description">模组图标</string>
-    <string name="mod_author_byline">作者：%s</string>
+    <string name="mod_author_byline">作者：%1$s</string>
     <string name="mod_version_chip">版本 %s</string>
     <string name="mod_metadata_title">信息</string>
     <string name="mod_actions_title">操作</string>
@@ -489,29 +453,39 @@
     <string name="mod_config_save_failed">配置保存失败</string>
     <string name="mod_config_saved">配置已保存</string>
     <string name="mod_config_restart_hint">配置文件已保存，并保留了 .backup 备份。重启或重新加载游戏后生效。</string>
-    <string name="mod_config_validation_failed">配置校验失败</string>
-    <string name="mod_config_invalid_json">JSON 无效</string>
     <string name="mod_config_expand">展开</string>
     <string name="mod_config_collapse">收起</string>
-    <string name="mod_config_raw_json">编辑原始 JSON</string>
-    <string name="mod_config_raw_json_short">JSON</string>
     <string name="mod_config_item_label">项目 %1$s</string>
     <string name="mod_config_object_desc">相关设置组</string>
     <string name="mod_config_array_desc">值列表</string>
-    <string name="mod_config_range_prefix">范围</string>
-    <string name="mod_config_error_number">%1$s 必须是数字</string>
-    <string name="mod_config_error_minimum">%1$s 不能小于 %2$s</string>
-    <string name="mod_config_error_maximum">%1$s 不能大于 %2$s</string>
-    <string name="mod_config_error_boolean">%1$s 必须是开关值</string>
-    <string name="mod_config_error_string">%1$s 必须是文本</string>
+    <string name="mod_config_parse_failed">此文件无法编辑：%s</string>
+    <string name="mod_config_schema_unused">未使用该 Schema：%s</string>
+    <string name="mod_config_change_rejected">未应用更改</string>
+    <string name="mod_config_toml_no_null">TOML 文件不能包含 null。</string>
+    <string name="mod_config_name_exists">已存在名为“%s”的设置。</string>
+    <string name="mod_config_name_empty">名称不能为空。</string>
+    <string name="mod_config_read_only_message">此值为只读。</string>
+    <string name="mod_config_edit_failed">无法应用该更改。</string>
+    <string name="mod_config_invalid_number">“%s”不是有效的数字。</string>
+    <string name="mod_config_change_type">更改类型</string>
+    <string name="mod_config_type_string">文本</string>
+    <string name="mod_config_type_number">数字</string>
+    <string name="mod_config_type_boolean">开/关</string>
+    <string name="mod_config_type_object">分组</string>
+    <string name="mod_config_type_array">列表</string>
+    <string name="mod_config_type_null">空值 (Null)</string>
+    <string name="mod_config_add_member">添加设置</string>
+    <string name="mod_config_add_item">添加项目</string>
+    <string name="mod_config_member_name">名称</string>
+    <string name="mod_config_value_hint">值</string>
+    <string name="mod_config_value">值</string>
+    <string name="mod_config_discard_title">有未保存的更改</string>
+    <string name="mod_config_discard_message">要放弃尚未保存的更改吗？</string>
+    <string name="mod_config_discard">放弃</string>
     <!-- Mod Configuration -->
     <plurals name="mod_config_files_count">
         <item quantity="one">%d 个可编辑配置</item>
         <item quantity="other">%d 个可编辑配置</item>
-    </plurals>
-    <plurals name="mod_config_choices_count">
-        <item quantity="one">%d 个选项</item>
-        <item quantity="other">%d 个选项</item>
     </plurals>
     <plurals name="mod_config_items_count">
         <item quantity="one">%d 项</item>
@@ -927,7 +901,6 @@
         <item>可以在实例设置中更改实例图标。</item>
         <item>在模组菜单中为模块加星，就能在收藏中快速找到它。</item>
         <item>拖动模组菜单的标题可移动菜单，拖动右下角可调整大小。</item>
-        <item>在外部模组页面使用“仅显示兼容”，即可按当前 Minecraft 版本筛选。</item>
         <item>编辑世界的 NBT 数据前，请先备份世界。</item>
     </string-array>
     <!-- Personalization -->

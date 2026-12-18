@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">المودات (%d)</string>
     <string name="mods_section_title">المودات</string>
-    <string name="external_mods_label">المودات الخارجية</string>
     <string name="inbuilt_mods_label">المودات المدمجة</string>
     <string name="manage_mods">إدارة المودات</string>
     <string name="no_mods_found">لم يتم العثور على مودات</string>
@@ -126,6 +125,7 @@
     <string name="preloader_sigs_update">تحديث بيانات وقت التشغيل</string>
     <string name="preloader_sigs_updating">جارٍ التحديث…</string>
     <string name="preloader_sigs_update_success">تم تحديث بيانات وقت التشغيل</string>
+    <string name="preloader_sigs_already_current">بيانات وقت التشغيل محدَّثة بالفعل</string>
     <string name="preloader_sigs_update_failed">فشل تحديث بيانات وقت التشغيل: %1$s</string>
     <string name="preloader_sigs_no_remote_url">لم يُضبط رابط تحديث بيانات وقت التشغيل</string>
 
@@ -425,42 +425,6 @@
     <string name="total_mods">إجمالي المودات:</string>
     <string name="enabled_mods">المفعّلة:</string>
     <string name="add_mod">إضافة مود</string>
-    <string name="external_mods">المودات الخارجية</string>
-    <string name="external_mods_subtitle">مودات المجتمع للعبة Minecraft %1$s</string>
-    <string name="external_mods_no_version">اختر إصدار Minecraft قبل تثبيت المودات</string>
-    <string name="external_mods_search_hint">ابحث عن المودات أو المؤلفين أو الإصدارات…</string>
-    <string name="external_mods_compatible_only">المتوافقة فقط</string>
-    <string name="external_mods_all_versions">كل إصدارات Minecraft</string>
-    <string name="external_mods_sort_newest">الأحدث</string>
-    <string name="external_mods_sort_name">الاسم A–Z</string>
-    <string name="external_mods_empty">لا توجد مودات تطابق هذه المرشحات</string>
-    <string name="external_mods_load_failed">تعذر تحديث الفهرس. يتم عرض النسخة المحفوظة.</string>
-    <string name="external_mods_refresh">تحديث الفهرس</string>
-    <string name="external_mods_refreshed">تم تحديث الفهرس</string>
-    <string name="external_mods_join_discord">انضم إلى Discord الخاص بالمجتمع</string>
-    <string name="external_mods_discord_open_failed">لا يوجد تطبيق لفتح دعوة Discord</string>
-    <string name="external_mods_download">جارٍ تنزيل %1$s</string>
-    <string name="external_mods_choose_download">اختر التنزيل</string>
-    <string name="external_mods_download_file">مود %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">فشل التحقق من التنزيل</string>
-    <string name="external_mods_importing">جارٍ استيراد المود…</string>
-    <string name="external_mods_installed">تم تثبيت %1$s</string>
-    <string name="external_mods_install_failed">تعذر تثبيت %1$s: %2$s</string>
-    <string name="external_mods_open_failed">لا يوجد متصفح لفتح هذا التنزيل</string>
-    <string name="external_mods_direct_download">تنزيل مباشر</string>
-    <string name="external_mods_ad_download">تنزيل عبر إعلان</string>
-    <string name="external_mods_external_link">رابط خارجي</string>
-    <string name="external_mods_open_link">فتح الرابط</string>
-    <string name="external_mods_external_dialog_title">تنزيل خارجي</string>
-    <string name="external_mods_ad_dialog_title">تنزيل مدعوم بالإعلانات</string>
-    <string name="external_mods_external_dialog_message">يستخدم %1$s صفحة تنزيل خارج LeviLauncher.\n\n1. اضغط على فتح الرابط ونزّل ملف .levipack أو .so.\n2. عد إلى LeviLauncher وافتح المودات.\n3. اضغط على فحص.\n4. اضغط على إضافة بجوار المود الذي تريد استيراده.\n\nيفحص البحث مجلد Downloads الرئيسي فقط. انقل الملف إليه إذا حفظه المتصفح في مكان آخر.</string>
-    <string name="external_mods_ad_dialog_message">يستخدم %1$s صفحة تنزيل مدعومة بالإعلانات اختارها المطور. لا يتحكم LeviLauncher في الصفحة أو إعلاناتها.\n\n1. اضغط على فتح الرابط ونزّل ملف .levipack أو .so.\n2. عد إلى LeviLauncher وافتح المودات.\n3. اضغط على فحص.\n4. اضغط على إضافة بجوار المود المراد استيراده.\n\nيفحص البحث مجلد Downloads الرئيسي فقط. نزّل ملف المود وحده؛ لا تثبّت تطبيقات غير مرتبطة ولا تسمح بالإشعارات.</string>
-    <string name="external_mods_by_author">بواسطة %1$s</string>
-    <string name="external_mods_version">مود %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">تحديث</string>
-    <string name="external_mods_installed_button">مثبت</string>
-    <string name="external_mods_incompatible">غير متوافق</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">تفاصيل المود</string>
@@ -493,21 +457,35 @@
     <string name="mod_config_save_failed">فشل حفظ الإعدادات</string>
     <string name="mod_config_saved">تم حفظ الإعدادات</string>
     <string name="mod_config_restart_hint">تم حفظ ملف الإعدادات والاحتفاظ بملف .backup. أعد تشغيل اللعبة أو تحميلها لتطبيق التغييرات.</string>
-    <string name="mod_config_validation_failed">فشل التحقق من الإعدادات</string>
-    <string name="mod_config_invalid_json">JSON غير صالح</string>
     <string name="mod_config_expand">توسيع</string>
     <string name="mod_config_collapse">طي</string>
-    <string name="mod_config_raw_json">تحرير JSON الخام</string>
-    <string name="mod_config_raw_json_short">JSON</string>
     <string name="mod_config_item_label">العنصر %1$s</string>
     <string name="mod_config_object_desc">مجموعة إعدادات مرتبطة</string>
     <string name="mod_config_array_desc">قائمة القيم</string>
-    <string name="mod_config_range_prefix">النطاق</string>
-    <string name="mod_config_error_number">يجب أن تكون %1$s قيمة رقمية</string>
-    <string name="mod_config_error_minimum">يجب ألا تقل %1$s عن %2$s</string>
-    <string name="mod_config_error_maximum">يجب ألا تزيد %1$s على %2$s</string>
-    <string name="mod_config_error_boolean">يجب أن تكون %1$s مفعّلة أو معطّلة</string>
-    <string name="mod_config_error_string">يجب أن تكون %1$s نصًا</string>
+    <string name="mod_config_parse_failed">لا يمكن تحرير هذا الملف: %s</string>
+    <string name="mod_config_schema_unused">لا يتم استخدام المخطط: %s</string>
+    <string name="mod_config_change_rejected">لم يتم تطبيق التغيير</string>
+    <string name="mod_config_toml_no_null">لا يمكن لملفات TOML أن تحتوي على null.</string>
+    <string name="mod_config_name_exists">يوجد إعداد باسم \"%s\" بالفعل.</string>
+    <string name="mod_config_name_empty">لا يمكن أن يكون الاسم فارغًا.</string>
+    <string name="mod_config_read_only_message">هذه القيمة للقراءة فقط.</string>
+    <string name="mod_config_edit_failed">تعذّر تطبيق التغيير.</string>
+    <string name="mod_config_invalid_number">\"%s\" ليس رقمًا صالحًا.</string>
+    <string name="mod_config_change_type">تغيير النوع</string>
+    <string name="mod_config_type_string">نص</string>
+    <string name="mod_config_type_number">رقم</string>
+    <string name="mod_config_type_boolean">تشغيل/إيقاف</string>
+    <string name="mod_config_type_object">مجموعة</string>
+    <string name="mod_config_type_array">قائمة</string>
+    <string name="mod_config_type_null">Null</string>
+    <string name="mod_config_add_member">إضافة إعداد</string>
+    <string name="mod_config_add_item">إضافة عنصر</string>
+    <string name="mod_config_member_name">الاسم</string>
+    <string name="mod_config_value_hint">القيمة</string>
+    <string name="mod_config_value">القيمة</string>
+    <string name="mod_config_discard_title">تغييرات غير محفوظة</string>
+    <string name="mod_config_discard_message">هل تريد تجاهل التغييرات غير المحفوظة؟</string>
+    <string name="mod_config_discard">تجاهل</string>
     <!-- Mod Configuration -->
     <plurals name="mod_config_files_count">
         <item quantity="zero">عدد ملفات الإعداد القابلة للتحرير: %d</item>
@@ -516,14 +494,6 @@
         <item quantity="few">عدد ملفات الإعداد القابلة للتحرير: %d</item>
         <item quantity="many">عدد ملفات الإعداد القابلة للتحرير: %d</item>
         <item quantity="other">عدد ملفات الإعداد القابلة للتحرير: %d</item>
-    </plurals>
-    <plurals name="mod_config_choices_count">
-        <item quantity="zero">عدد الخيارات: %d</item>
-        <item quantity="one">عدد الخيارات: %d</item>
-        <item quantity="two">عدد الخيارات: %d</item>
-        <item quantity="few">عدد الخيارات: %d</item>
-        <item quantity="many">عدد الخيارات: %d</item>
-        <item quantity="other">عدد الخيارات: %d</item>
     </plurals>
     <plurals name="mod_config_items_count">
         <item quantity="zero">عدد العناصر: %d</item>
@@ -943,7 +913,6 @@
         <item>غيّر أيقونة النسخة المثبتة من إعداداتها.</item>
         <item>أضف نجمة للوحدات في قائمة التعديلات لتجدها ضمن المفضلة.</item>
         <item>اسحب عنوان قائمة التعديلات لنقلها، أو اسحب زاويتها السفلية اليمنى لتغيير حجمها.</item>
-        <item>استخدم خيار المتوافقة فقط في التعديلات الخارجية لتصفية التعديلات حسب إصدار Minecraft لديك.</item>
         <item>أنشئ نسخة احتياطية من عالمك قبل تعديل بيانات NBT الخاصة به.</item>
     </string-array>
     <!-- Personalization -->

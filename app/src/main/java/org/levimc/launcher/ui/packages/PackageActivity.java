@@ -45,6 +45,7 @@ import com.google.android.material.chip.ChipGroup;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.Catalog;
+import org.levimc.launcher.core.packages.LegacyVariants;
 import org.levimc.launcher.core.packages.CatalogModels;
 import org.levimc.launcher.core.packages.LeviLamina;
 import org.levimc.launcher.core.packages.PackageService;
@@ -168,7 +169,7 @@ public class PackageActivity extends BaseActivity {
         install.setOnClickListener(v -> selectTab(true));
         findViewById(R.id.pkg_pkg_btn_project).setOnClickListener(v -> {
             if (pkg != null) {
-                PkgUi.openUrl(this, pkg.projectUrl);
+                PkgUi.openProjectPage(this, pkg.projectUrl);
             }
         });
         findViewById(R.id.pkg_pkg_btn_share).setOnClickListener(v -> share());
@@ -359,10 +360,14 @@ public class PackageActivity extends BaseActivity {
                 finish();
             });
         }
-        meta.setText(PkgUi.metaLine(PkgUi.formatDate(this, p.updated),
-                String.format(Locale.getDefault(), "★ %d", (long) p.stars), PkgUi.license(this, p)));
+        PkgUi.bindStats(meta, p, true);
         PkgUi.bindBadge(availability, p.availability(PackageService.rid()));
         idChip.setText(getString(R.string.pkg_identifier, p.identifier));
+        // The license is a field of the page, not one of the stats.
+        TextView license = findViewById(R.id.pkg_pkg_license);
+        String licenseText = PkgUi.license(this, p);
+        license.setText(getString(R.string.pkg_license_label, licenseText));
+        license.setVisibility(licenseText.isEmpty() ? View.GONE : View.VISIBLE);
         idChip.setOnLongClickListener(v -> {
             copyToClipboard(p.identifier);
             return true;
@@ -606,13 +611,16 @@ public class PackageActivity extends BaseActivity {
             public final String key;
             public final String game;
             public final List<String> llRanges;
+            /** The ranges of the files' game dependency (the client game). */
+            public final List<String> gameRanges;
             public final boolean hasLLRequirement;
             public final List<FileState> files;
 
-            Group(String key, String game, List<String> llRanges, boolean hasLLRequirement) {
+            Group(String key, String game, List<String> llRanges, List<String> gameRanges, boolean hasLLRequirement) {
                 this.key = key;
                 this.game = game;
                 this.llRanges = Collections.unmodifiableList(llRanges);
+                this.gameRanges = Collections.unmodifiableList(gameRanges);
                 this.hasLLRequirement = hasLLRequirement;
                 this.files = new ArrayList<>();
             }
@@ -626,7 +634,7 @@ public class PackageActivity extends BaseActivity {
             for (CatalogModels.PackageFile f : variant.files) {
                 boolean hasLL = !f.llRanges.isEmpty();
                 List<String> games = hasLL && db != null && !db.isEmpty()
-                        ? CatalogModels.Versions.supportedGameVersions(f.llRanges, db)
+                        ? CatalogModels.Versions.supportedGameVersionsOf(f, db)
                         : Collections.emptyList();
                 out.add(new FileState(f, games, hasLL));
             }
@@ -652,6 +660,7 @@ public class PackageActivity extends BaseActivity {
             Map<String, Group> result = new LinkedHashMap<>();
             for (FileState state : files) {
                 List<String> ranges = new ArrayList<>(new TreeSet<>(state.file.llRanges));
+                List<String> gameRanges = new ArrayList<>(new TreeSet<>(state.file.gameRanges));
                 List<String> targets = state.supportedGameVersions.isEmpty()
                         ? Collections.singletonList("")
                         : state.supportedGameVersions;
@@ -659,10 +668,10 @@ public class PackageActivity extends BaseActivity {
                     if (!ALL.equals(active) && !game.equals(active) && state.hasLLRequirement) {
                         continue;
                     }
-                    String key = game + "\u0000" + String.join("\u0001", ranges);
+                    String key = game + "\u0000" + String.join("\u0001", ranges) + "\u0002" + String.join("\u0001", gameRanges);
                     Group g = result.get(key);
                     if (g == null) {
-                        g = new Group(key, game, ranges, state.hasLLRequirement);
+                        g = new Group(key, game, ranges, gameRanges, state.hasLLRequirement);
                         result.put(key, g);
                     }
                     g.files.add(state);
@@ -821,11 +830,13 @@ public class PackageActivity extends BaseActivity {
             void bind(PackageActivity.VersionGrouping.Group g) {
                 Context ctx = itemView.getContext();
                 title.setText(groupTitle(ctx, g));
-                if (g.llRanges.isEmpty()) {
+                String text = rangesText(ctx, g.game.isEmpty() && !g.hasLLRequirement ? Collections.emptyList() : g.gameRanges,
+                        g.llRanges);
+                if (text.isEmpty()) {
                     ranges.setVisibility(View.GONE);
                 } else {
                     ranges.setVisibility(View.VISIBLE);
-                    ranges.setText(ctx.getString(R.string.pkg_ll_ranges, String.join(", ", g.llRanges)));
+                    ranges.setText(text);
                 }
                 count.setText(ctx.getResources().getQuantityString(R.plurals.pkg_n_versions, g.files.size(),
                         g.files.size()));
@@ -840,9 +851,25 @@ public class PackageActivity extends BaseActivity {
             }
         }
 
+        /** The requirements of files: "Minecraft <game ranges> · LeviLamina <ranges>"; "" for none. */
+        private static String rangesText(Context ctx, List<String> gameRanges, List<String> llRanges) {
+            List<String> parts = new ArrayList<>();
+            if (!gameRanges.isEmpty()) {
+                parts.add(ctx.getString(R.string.pkg_group_minecraft, String.join(", ", gameRanges)));
+            }
+            if (!llRanges.isEmpty()) {
+                parts.add(ctx.getString(R.string.pkg_ll_ranges, String.join(", ", llRanges)));
+            }
+            return String.join(" · ", parts);
+        }
+
         private String groupTitle(Context ctx, PackageActivity.VersionGrouping.Group g) {
             if (!g.game.isEmpty()) {
                 return ctx.getString(R.string.pkg_group_minecraft, g.game);
+            }
+            if (!g.hasLLRequirement && !g.gameRanges.isEmpty()) {
+                // Needs no LeviLamina, only a game its game dependency allows.
+                return ctx.getString(R.string.pkg_group_minecraft, String.join(", ", g.gameRanges));
             }
             switch (PackageActivity.VersionGrouping.noGameLabel(g, mappingReady, mappingAvailable)) {
                 case UNRESTRICTED:
@@ -877,11 +904,11 @@ public class PackageActivity extends BaseActivity {
             void bind(Row row) {
                 Context ctx = itemView.getContext();
                 CatalogModels.PackageFile f = row.state.file;
-                title.setText(ctx.getString(R.string.pkg_file_title, packageName, f.version));
+                String fileTitle = ctx.getString(R.string.pkg_file_title, packageName, f.version);
+                title.setText(f.modpack ? ctx.getString(R.string.pkg_file_title_modpack, fileTitle) : fileTitle);
                 PkgUi.bindBadge(badge, f.availability(rid));
-                ranges.setText(f.llRanges.isEmpty()
-                        ? ctx.getString(R.string.pkg_game_versions_unrestricted)
-                        : ctx.getString(R.string.pkg_ll_ranges, String.join(", ", f.llRanges)));
+                String required = rangesText(ctx, f.gameRanges, f.llRanges);
+                ranges.setText(required.isEmpty() ? ctx.getString(R.string.pkg_game_versions_unrestricted) : required);
                 Map<String, String> other = f.otherDependencies;
                 if (other.isEmpty()) {
                     depsToggle.setVisibility(View.GONE);
@@ -897,7 +924,7 @@ public class PackageActivity extends BaseActivity {
                         if (b.length() > 0) {
                             b.append('\n');
                         }
-                        b.append(e.getKey()).append(": ").append(e.getValue());
+                        b.append(LegacyVariants.displayIdentity(e.getKey())).append(": ").append(e.getValue());
                     }
                     deps.setText(b.toString());
                     deps.setVisibility(open ? View.VISIBLE : View.GONE);
@@ -911,7 +938,8 @@ public class PackageActivity extends BaseActivity {
                         }
                     });
                 }
-                boolean disabled = installDisabled || (row.state.hasLLRequirement && !mappingAvailable);
+                // A modpack can make the instance it runs on, so it is installable without one.
+                boolean disabled = (installDisabled && !f.modpack) || (row.state.hasLLRequirement && !mappingAvailable);
                 install.setEnabled(!disabled);
                 install.setAlpha(disabled ? 0.5f : 1f);
                 install.setContentDescription(ctx.getString(R.string.pkg_install) + " " + packageName + " " + f.version);

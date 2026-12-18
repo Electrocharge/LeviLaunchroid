@@ -6,6 +6,7 @@
 package org.levimc.launcher.core.packages;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -58,6 +59,21 @@ public class CatalogQueryTest {
 
     private static Catalog.Search.Query state() {
         return new Catalog.Search.Query();
+    }
+
+    private static CatalogModels.Pkg pkg(String id, String gameVersions) {
+        return Catalog.Index.parsePackage(CatalogModels.Detail.parse("{\"id\":\"" + id + "\"" + gameVersions
+                + ",\"versions\":[{\"version\":\"1.0.0\",\"format\":4,\"variants\":{\"\":[{\"side\":\"client\","
+                + "\"platform\":\"" + Fixtures.RID + "\"}]}}]}"), Fixtures.RID);
+    }
+
+    @Test
+    public void aPackageWithoutGameVersionsIsNotRestrictedToAny() {
+        Catalog.Search.Query q = state();
+        q.gv = Collections.singletonList("1.21.50");
+        assertTrue(Catalog.Search.matchesFilters(pkg("github.com/a/any", ""), q));
+        assertTrue(Catalog.Search.matchesFilters(pkg("github.com/a/listed", ",\"gameVersions\":[\"1.21.50\"]"), q));
+        assertFalse(Catalog.Search.matchesFilters(pkg("github.com/a/other", ",\"gameVersions\":[\"1.20.80\"]"), q));
     }
 
     @Test
@@ -119,7 +135,7 @@ public class CatalogQueryTest {
     public void testFiltersAndSortsMatchTheSite() {
         Catalog.Search.Query s = state();
         s.licenses = Collections.singletonList("permissive");
-        s.sort = Catalog.Search.SORT_STARS;
+        s.sort = Catalog.Search.SORT_POPULARITY;
         Catalog.Search.Result r = Catalog.Search.run(catalog, s);
         assertEquals(38, r.matched.size());
         assertEquals(Arrays.asList("ShrBox/BackupHelper", "copper-lamp/LitematicaBE", "yhzx233/CustomMap"),
@@ -131,7 +147,7 @@ public class CatalogQueryTest {
 
         s = state();
         s.gv = Collections.singletonList("1.21.50");
-        s.sort = Catalog.Search.SORT_STARS;
+        s.sort = Catalog.Search.SORT_POPULARITY;
         assertEquals(Arrays.asList("superx101/CALL", "zimuya4153/LSE_Waila", "GroupMountain/GMSidebar"),
                 ids(Catalog.Search.run(catalog, s).matched, 10));
 
@@ -153,7 +169,7 @@ public class CatalogQueryTest {
 
         s = state();
         s.authors = Arrays.asList("MiracleForest", "groupmountain");
-        s.sort = Catalog.Search.SORT_STARS;
+        s.sort = Catalog.Search.SORT_POPULARITY;
         r = Catalog.Search.run(catalog, s);
         assertEquals(33, r.matched.size());
         assertEquals(Arrays.asList("GroupMountain/GMLIB-Release", "GroupMountain/GMLIB-LegacyRemoteCallApi",

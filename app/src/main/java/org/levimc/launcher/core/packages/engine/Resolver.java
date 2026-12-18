@@ -26,6 +26,8 @@ final class Resolver implements Closeable {
     private static final Pattern MOD_NAME = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]*");
 
     final String side, platform;
+    /** The game version of the instance, which satisfies dependencies on the client game; null when not known. */
+    final String game;
     final Http http;
     private final Git git;
     private final Map<String, Object> refs = new HashMap<>();
@@ -35,8 +37,13 @@ final class Resolver implements Closeable {
     private final List<Archive> opened = new ArrayList<>();
 
     Resolver(String side, String platform, Http http) {
+        this(side, platform, http, null);
+    }
+
+    Resolver(String side, String platform, Http http, String game) {
         this.side = side;
         this.platform = platform;
+        this.game = game == null || game.trim().isEmpty() ? null : game.trim();
         this.http = http;
         this.git = new Git(http);
     }
@@ -138,9 +145,33 @@ final class Resolver implements Closeable {
         return null;
     }
 
-    /** The archive of an asset: the package's own for "self", else the first of its urls that can be obtained. */
+    /**
+     * The archive of an asset: the package's own for "self"; for an embedded asset, the file {@code src} of the
+     * package's own archive read as a ZIP archive; else the first of its urls that can be obtained.
+     */
     Archive asset(Candidate c, Manifest.Asset a) throws PackageException {
         if (a.type.equals("self")) return c.archive();
+        if (a.embedded()) {
+            Archive own = c.archive();
+            String k = "src " + System.identityHashCode(own) + " " + a.src;
+            Archive cached = assets.get(k);
+            if (cached != null) return cached;
+            if (!own.isFile(a.src)) {
+                throw new PackageException(PackageException.Kind.INVALID_PACKAGE, c.source.toString(), "Cannot install "
+                        + c.identity + ": its asset (" + a.describe() + ") is missing, as the archive of the package has no"
+                        + " file '" + a.src + "'. Report this to the author of the package.");
+            }
+            Archive z;
+            try {
+                z = Archive.nested(own, a.src, "The file '" + a.src + "' of the archive of " + c.identity);
+            } catch (PackageException e) {
+                throw new PackageException(e.kind, c.source.toString(), "Cannot install " + c.identity + ": " + e.getMessage()
+                        + ". Report this to the author of the package.", e);
+            }
+            opened.add(z);
+            assets.put(k, z);
+            return z;
+        }
         PackageException failure = null;
         for (String url : a.urls) {
             Archive cached = assets.get(url);
@@ -204,6 +235,11 @@ final class Resolver implements Closeable {
         }
         reads.put(k, r);
         return r;
+    }
+
+    /** Keeps an archive open until the resolver closes (the .mcpack files of an .mcaddon). */
+    void hold(Archive a) {
+        opened.add(a);
     }
 
     /** The archives that reads still hold (tests: resolving many tags keeps memory bounded). */
@@ -395,6 +431,13 @@ final class Resolver implements Closeable {
         boolean search(List<Request> agenda, int i) throws PackageException {
             if (i == agenda.size()) return true;
             Request r = agenda.get(i);
+            if (r.source.kind == Source.Kind.REPO && ClientGame.is(r.source.location)) {
+                // The client game is virtual: the game of the instance satisfies it, and nothing is resolved for it.
+                String why = clientGame(r);
+                if (why == null) return search(agenda, i + 1);
+                if (r.neededBy == null) throw new PackageException(PackageException.Kind.NO_PACKAGE_FOUND, r.source.toString(), why);
+                return fail(r, null, why);
+            }
             for (Member m : members.values()) {
                 if (!standsIn(m.candidate, r)) continue;
                 boolean was = m.explicit;
@@ -444,6 +487,29 @@ final class Resolver implements Closeable {
                 return fail(r, none, none.getMessage());
             }
             return false;
+        }
+
+        /**
+         * Null when the game of the instance satisfies {@code r}, a request of the client game (lip-package(7), "The
+         * client game"), else why not. A game whose version is not known satisfies it (with a warning).
+         */
+        private String clientGame(Request r) {
+            if (!r.source.variant.isEmpty()) {
+                return "the client game " + ClientGame.ID + " has no variant \"" + r.source.variant + "\"";
+            }
+            if (game == null) {
+                http.listener.log(Listener.Level.WARN, "The game version of the instance is not known; taking it to satisfy "
+                        + r.source + (r.range == null ? "" : " " + r.range));
+                return null;
+            }
+            if (r.range != null && !ClientGame.satisfies(game, r.range)) {
+                return "the game of the instance is Minecraft " + game + ", which " + r.range + " does not match";
+            }
+            if (r.source.version != null) {
+                for (String v : ClientGame.versions(game)) if (SemVer.parse(v).compareTo(r.source.version) == 0) return null;
+                return "the game of the instance is Minecraft " + game + ", not " + r.source.version;
+            }
+            return null;
         }
 
         /**

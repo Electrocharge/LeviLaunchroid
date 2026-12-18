@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">Mods (%d)</string>
     <string name="mods_section_title">Mods</string>
-    <string name="external_mods_label">Mods Externos</string>
     <string name="inbuilt_mods_label">Mods Integrados</string>
     <string name="manage_mods">Gerenciar Mods</string>
     <string name="no_mods_found">Nenhum Mod Encontrado</string>
@@ -126,6 +125,7 @@
     <string name="preloader_sigs_update">Atualizar dados de execução</string>
     <string name="preloader_sigs_updating">Atualizando…</string>
     <string name="preloader_sigs_update_success">Dados de execução atualizados</string>
+    <string name="preloader_sigs_already_current">Os dados de execução já estão atualizados</string>
     <string name="preloader_sigs_update_failed">Falha ao atualizar dados de execução: %1$s</string>
     <string name="preloader_sigs_no_remote_url">A URL de atualização dos dados de execução não está configurada</string>
 
@@ -421,42 +421,6 @@
     <string name="total_mods">Total de mods:</string>
     <string name="enabled_mods">Ativados:</string>
     <string name="add_mod">Adicionar Mod</string>
-    <string name="external_mods">Mods externos</string>
-    <string name="external_mods_subtitle">Mods da comunidade para Minecraft %1$s</string>
-    <string name="external_mods_no_version">Selecione uma versão do Minecraft antes de instalar mods</string>
-    <string name="external_mods_search_hint">Pesquisar mods, autores ou versões…</string>
-    <string name="external_mods_compatible_only">Somente compatíveis</string>
-    <string name="external_mods_all_versions">Todas as versões do Minecraft</string>
-    <string name="external_mods_sort_newest">Mais recentes</string>
-    <string name="external_mods_sort_name">Nome A–Z</string>
-    <string name="external_mods_empty">Nenhum mod corresponde a estes filtros</string>
-    <string name="external_mods_load_failed">Não foi possível atualizar o catálogo. Exibindo a cópia salva.</string>
-    <string name="external_mods_refresh">Atualizar catálogo</string>
-    <string name="external_mods_refreshed">Catálogo atualizado</string>
-    <string name="external_mods_join_discord">Entrar no Discord da comunidade</string>
-    <string name="external_mods_discord_open_failed">Nenhum aplicativo pode abrir o convite do Discord</string>
-    <string name="external_mods_download">Baixando %1$s</string>
-    <string name="external_mods_choose_download">Escolher download</string>
-    <string name="external_mods_download_file">Mod %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">Falha na verificação do download</string>
-    <string name="external_mods_importing">Importando mod…</string>
-    <string name="external_mods_installed">%1$s instalado</string>
-    <string name="external_mods_install_failed">Não foi possível instalar %1$s: %2$s</string>
-    <string name="external_mods_open_failed">Nenhum navegador pode abrir este download</string>
-    <string name="external_mods_direct_download">Download direto</string>
-    <string name="external_mods_ad_download">Download com anúncios</string>
-    <string name="external_mods_external_link">Link externo</string>
-    <string name="external_mods_open_link">Abrir link</string>
-    <string name="external_mods_external_dialog_title">Download externo</string>
-    <string name="external_mods_ad_dialog_title">Download com anúncios</string>
-    <string name="external_mods_external_dialog_message">%1$s usa uma página de download fora do LeviLauncher.\n\n1. Toque em Abrir link e baixe o arquivo .levipack ou .so.\n2. Volte ao LeviLauncher e abra Mods.\n3. Toque em Verificar.\n4. Toque em Adicionar ao lado do mod que deseja importar.\n\nA verificação analisa apenas a pasta principal Downloads. Mova o arquivo para lá se o navegador o tiver salvo em outro local.</string>
-    <string name="external_mods_ad_dialog_message">%1$s usa uma página de download com anúncios escolhida pelo desenvolvedor. O LeviLauncher não controla essa página nem seus anúncios.\n\n1. Toque em Abrir link e baixe o arquivo .levipack ou .so.\n2. Volte ao LeviLauncher e abra Mods.\n3. Toque em Verificar.\n4. Toque em Adicionar ao lado do mod que deseja importar.\n\nA verificação analisa apenas a pasta principal Downloads. Baixe apenas o arquivo do mod; não instale aplicativos não relacionados nem permita notificações.</string>
-    <string name="external_mods_by_author">por %1$s</string>
-    <string name="external_mods_version">Mod %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">Atualizar</string>
-    <string name="external_mods_installed_button">Instalado</string>
-    <string name="external_mods_incompatible">Incompatível</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">Detalhes do Mod</string>
@@ -489,29 +453,39 @@
     <string name="mod_config_save_failed">Falha ao salvar configuração</string>
     <string name="mod_config_saved">Configuração salva</string>
     <string name="mod_config_restart_hint">O arquivo de configuração foi salvo e um arquivo .backup foi mantido.</string>
-    <string name="mod_config_validation_failed">Falha na validação da configuração</string>
-    <string name="mod_config_invalid_json">JSON inválido</string>
     <string name="mod_config_expand">Expandir</string>
     <string name="mod_config_collapse">Recolher</string>
-    <string name="mod_config_raw_json">Editar JSON original</string>
-    <string name="mod_config_raw_json_short">JSON</string>
     <string name="mod_config_item_label">Item %1$s</string>
     <string name="mod_config_object_desc">Grupo de configurações relacionadas</string>
     <string name="mod_config_array_desc">Lista de valores</string>
-    <string name="mod_config_range_prefix">Intervalo</string>
-    <string name="mod_config_error_number">%1$s deve ser um número</string>
-    <string name="mod_config_error_minimum">%1$s deve ser pelo menos %2$s</string>
-    <string name="mod_config_error_maximum">%1$s deve ser no máximo %2$s</string>
-    <string name="mod_config_error_boolean">%1$s deve estar ligado ou desligado</string>
-    <string name="mod_config_error_string">%1$s deve ser texto</string>
+    <string name="mod_config_parse_failed">Este arquivo não pode ser editado: %s</string>
+    <string name="mod_config_schema_unused">O esquema não está sendo usado: %s</string>
+    <string name="mod_config_change_rejected">Alteração não aplicada</string>
+    <string name="mod_config_toml_no_null">Arquivos TOML não aceitam null.</string>
+    <string name="mod_config_name_exists">Já existe uma configuração chamada \"%s\".</string>
+    <string name="mod_config_name_empty">O nome não pode ficar vazio.</string>
+    <string name="mod_config_read_only_message">Este valor é somente leitura.</string>
+    <string name="mod_config_edit_failed">Não foi possível aplicar a alteração.</string>
+    <string name="mod_config_invalid_number">\"%s\" não é um número válido.</string>
+    <string name="mod_config_change_type">Alterar tipo</string>
+    <string name="mod_config_type_string">Texto</string>
+    <string name="mod_config_type_number">Número</string>
+    <string name="mod_config_type_boolean">Ligado/desligado</string>
+    <string name="mod_config_type_object">Grupo</string>
+    <string name="mod_config_type_array">Lista</string>
+    <string name="mod_config_type_null">Nulo</string>
+    <string name="mod_config_add_member">Adicionar configuração</string>
+    <string name="mod_config_add_item">Adicionar item</string>
+    <string name="mod_config_member_name">Nome</string>
+    <string name="mod_config_value_hint">Valor</string>
+    <string name="mod_config_value">Valor</string>
+    <string name="mod_config_discard_title">Alterações não salvas</string>
+    <string name="mod_config_discard_message">Descartar as alterações que não foram salvas?</string>
+    <string name="mod_config_discard">Descartar</string>
     <!-- Mod Configuration -->
     <plurals name="mod_config_files_count">
         <item quantity="one">%d configuração editável</item>
         <item quantity="other">%d configurações editáveis</item>
-    </plurals>
-    <plurals name="mod_config_choices_count">
-        <item quantity="one">%d opção</item>
-        <item quantity="other">%d opções</item>
     </plurals>
     <plurals name="mod_config_items_count">
         <item quantity="one">%d item</item>
@@ -927,7 +901,6 @@
         <item>Altere o ícone de uma instância nas configurações dela.</item>
         <item>Marque módulos com uma estrela no menu de mods para encontrá-los nos Favoritos.</item>
         <item>Arraste o título do menu de mods para movê-lo ou o canto inferior direito para redimensioná-lo.</item>
-        <item>Use Somente compatíveis em Mods externos para filtrar pela sua versão do Minecraft.</item>
         <item>Faça uma cópia de segurança do seu mundo antes de editar os dados NBT dele.</item>
     </string-array>
     <!-- Personalization -->

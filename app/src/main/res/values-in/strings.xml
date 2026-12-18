@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">Mod (%d)</string>
     <string name="mods_section_title">Mod</string>
-    <string name="external_mods_label">Mods Eksternal</string>
     <string name="inbuilt_mods_label">Mods Bawaan</string>
     <string name="manage_mods">Kelola Mods</string>
     <string name="no_mods_found">Tidak Ada Mods Yang ditemukan</string>
@@ -126,6 +125,7 @@
     <string name="preloader_sigs_update">Perbarui data runtime</string>
     <string name="preloader_sigs_updating">Memperbarui…</string>
     <string name="preloader_sigs_update_success">Data runtime diperbarui</string>
+    <string name="preloader_sigs_already_current">Data runtime sudah versi terbaru</string>
     <string name="preloader_sigs_update_failed">Gagal memperbarui data runtime: %1$s</string>
     <string name="preloader_sigs_no_remote_url">URL pembaruan data runtime belum dikonfigurasi</string>
 
@@ -421,42 +421,6 @@
     <string name="total_mods">Total mod:</string>
     <string name="enabled_mods">Aktif:</string>
     <string name="add_mod">Tambahkan Mod</string>
-    <string name="external_mods">Mod Eksternal</string>
-    <string name="external_mods_subtitle">Mod komunitas untuk Minecraft %1$s</string>
-    <string name="external_mods_no_version">Pilih versi Minecraft sebelum memasang mod</string>
-    <string name="external_mods_search_hint">Cari mod, pembuat, atau versi…</string>
-    <string name="external_mods_compatible_only">Hanya yang kompatibel</string>
-    <string name="external_mods_all_versions">Semua versi Minecraft</string>
-    <string name="external_mods_sort_newest">Terbaru</string>
-    <string name="external_mods_sort_name">Nama A–Z</string>
-    <string name="external_mods_empty">Tidak ada mod yang cocok dengan filter ini</string>
-    <string name="external_mods_load_failed">Tidak dapat menyegarkan katalog. Menampilkan salinan yang tersimpan.</string>
-    <string name="external_mods_refresh">Segarkan katalog</string>
-    <string name="external_mods_refreshed">Katalog disegarkan</string>
-    <string name="external_mods_join_discord">Gabung Discord Komunitas</string>
-    <string name="external_mods_discord_open_failed">Tidak ada aplikasi yang dapat membuka undangan Discord</string>
-    <string name="external_mods_download">Mengunduh %1$s</string>
-    <string name="external_mods_choose_download">Pilih unduhan</string>
-    <string name="external_mods_download_file">Mod %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">Verifikasi unduhan gagal</string>
-    <string name="external_mods_importing">Mengimpor mod…</string>
-    <string name="external_mods_installed">%1$s terpasang</string>
-    <string name="external_mods_install_failed">Tidak dapat memasang %1$s: %2$s</string>
-    <string name="external_mods_open_failed">Tidak ada browser yang dapat membuka unduhan ini</string>
-    <string name="external_mods_direct_download">Unduhan langsung</string>
-    <string name="external_mods_ad_download">Unduhan dengan iklan</string>
-    <string name="external_mods_external_link">Tautan eksternal</string>
-    <string name="external_mods_open_link">Buka Tautan</string>
-    <string name="external_mods_external_dialog_title">Unduhan Eksternal</string>
-    <string name="external_mods_ad_dialog_title">Unduhan dengan Iklan</string>
-    <string name="external_mods_external_dialog_message">%1$s menggunakan halaman unduhan di luar LeviLauncher.\n\n1. Ketuk Buka Tautan dan unduh file .levipack atau .so.\n2. Kembali ke LeviLauncher dan buka Mod.\n3. Ketuk Pindai.\n4. Ketuk Tambah di sebelah mod yang ingin Anda impor.\n\nPemindaian hanya memeriksa folder utama Unduhan. Pindahkan file ke sana jika browser menyimpannya di tempat lain.</string>
-    <string name="external_mods_ad_dialog_message">%1$s menggunakan halaman unduhan dengan iklan yang dipilih oleh pengembangnya. LeviLauncher tidak mengontrol halaman tersebut atau iklannya.\n\n1. Ketuk Buka Tautan dan unduh file .levipack atau .so.\n2. Kembali ke LeviLauncher dan buka Mod.\n3. Ketuk Pindai.\n4. Ketuk Tambah di sebelah mod yang ingin Anda impor.\n\nPemindaian hanya memeriksa folder utama Unduhan. Unduh hanya file mod; jangan memasang aplikasi yang tidak terkait atau mengizinkan notifikasi.</string>
-    <string name="external_mods_by_author">oleh %1$s</string>
-    <string name="external_mods_version">Mod %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">Perbarui</string>
-    <string name="external_mods_installed_button">Terpasang</string>
-    <string name="external_mods_incompatible">Tidak kompatibel</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">Detail Mod</string>
@@ -489,29 +453,39 @@
     <string name="mod_config_save_failed">Gagal menyimpan konfigurasi</string>
     <string name="mod_config_saved">Konfigurasi disimpan</string>
     <string name="mod_config_restart_hint">File konfigurasi disimpan dan file .backup dipertahankan.</string>
-    <string name="mod_config_validation_failed">Validasi konfigurasi gagal</string>
-    <string name="mod_config_invalid_json">JSON tidak valid</string>
     <string name="mod_config_expand">Buka</string>
     <string name="mod_config_collapse">Tutup</string>
-    <string name="mod_config_raw_json">Edit JSON asli</string>
-    <string name="mod_config_raw_json_short">JSON</string>
     <string name="mod_config_item_label">Item %1$s</string>
     <string name="mod_config_object_desc">Grup pengaturan terkait</string>
     <string name="mod_config_array_desc">Daftar nilai</string>
-    <string name="mod_config_range_prefix">Rentang</string>
-    <string name="mod_config_error_number">%1$s harus berupa angka</string>
-    <string name="mod_config_error_minimum">%1$s minimal harus %2$s</string>
-    <string name="mod_config_error_maximum">%1$s maksimal harus %2$s</string>
-    <string name="mod_config_error_boolean">%1$s harus aktif atau nonaktif</string>
-    <string name="mod_config_error_string">%1$s harus berupa teks</string>
+    <string name="mod_config_parse_failed">File ini tidak dapat diedit: %s</string>
+    <string name="mod_config_schema_unused">Skema tidak digunakan: %s</string>
+    <string name="mod_config_change_rejected">Perubahan tidak diterapkan</string>
+    <string name="mod_config_toml_no_null">File TOML tidak dapat berisi null.</string>
+    <string name="mod_config_name_exists">Pengaturan bernama \"%s\" sudah ada.</string>
+    <string name="mod_config_name_empty">Nama tidak boleh kosong.</string>
+    <string name="mod_config_read_only_message">Nilai ini hanya-baca.</string>
+    <string name="mod_config_edit_failed">Perubahan tidak dapat diterapkan.</string>
+    <string name="mod_config_invalid_number">\"%s\" bukan angka yang valid.</string>
+    <string name="mod_config_change_type">Ubah tipe</string>
+    <string name="mod_config_type_string">Teks</string>
+    <string name="mod_config_type_number">Angka</string>
+    <string name="mod_config_type_boolean">Hidup/mati</string>
+    <string name="mod_config_type_object">Grup</string>
+    <string name="mod_config_type_array">Daftar</string>
+    <string name="mod_config_type_null">Null</string>
+    <string name="mod_config_add_member">Tambah pengaturan</string>
+    <string name="mod_config_add_item">Tambah item</string>
+    <string name="mod_config_member_name">Nama</string>
+    <string name="mod_config_value_hint">Nilai</string>
+    <string name="mod_config_value">Nilai</string>
+    <string name="mod_config_discard_title">Perubahan belum disimpan</string>
+    <string name="mod_config_discard_message">Buang perubahan yang belum disimpan?</string>
+    <string name="mod_config_discard">Buang</string>
     <!-- Mod Configuration -->
     <plurals name="mod_config_files_count">
         <item quantity="one">%d konfigurasi dapat diedit</item>
         <item quantity="other">%d konfigurasi dapat diedit</item>
-    </plurals>
-    <plurals name="mod_config_choices_count">
-        <item quantity="one">%d pilihan</item>
-        <item quantity="other">%d pilihan</item>
     </plurals>
     <plurals name="mod_config_items_count">
         <item quantity="one">%d item</item>
@@ -927,7 +901,6 @@
         <item>Ubah ikon instans dari pengaturannya.</item>
         <item>Beri bintang pada modul di menu mod agar mudah ditemukan di Favorit.</item>
         <item>Seret judul menu mod untuk memindahkannya, atau sudut kanan bawahnya untuk mengubah ukuran.</item>
-        <item>Gunakan Hanya yang kompatibel di Mod eksternal untuk memfilter versi Minecraft Anda.</item>
         <item>Cadangkan dunia Anda sebelum mengedit data NBT-nya.</item>
     </string-array>
     <!-- Personalization -->

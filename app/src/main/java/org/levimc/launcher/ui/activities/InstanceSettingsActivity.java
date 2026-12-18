@@ -30,6 +30,7 @@ import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
 import org.levimc.launcher.ui.dialogs.InstallProgressDialog;
 import org.levimc.launcher.ui.packages.PackagesActivity;
 import org.levimc.launcher.ui.packages.LoaderCard;
+import org.levimc.launcher.ui.packages.ModpackExportDialog;
 import org.levimc.launcher.ui.widget.SegmentedControl;
 import org.levimc.launcher.ui.widget.UiKit;
 import org.levimc.launcher.util.InstanceBackupManager;
@@ -47,6 +48,8 @@ public class InstanceSettingsActivity extends BaseActivity {
     private ActivityResultLauncher<Intent> backupDownloadsFolderLauncher;
     private InstallProgressDialog backupProgressDialog;
     private Button backupButton;
+    private ActivityResultLauncher<String> modpackDocumentLauncher;
+    private ModpackExportDialog.Pending pendingModpack;
 
     private static final int TAB_GENERAL = 0;
     private static final int TAB_LAUNCH_OPTIONS = 1;
@@ -106,6 +109,14 @@ public class InstanceSettingsActivity extends BaseActivity {
                     } catch (Exception error) {
                         Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
                     }
+                });
+
+        modpackDocumentLauncher = registerForActivityResult(
+                new ActivityResultContracts.CreateDocument("application/zip"),
+                uri -> {
+                    ModpackExportDialog.Pending p = pendingModpack;
+                    pendingModpack = null;
+                    if (uri != null && p != null) ModpackExportDialog.write(this, p, uri);
                 });
 
         version = getIntent().getParcelableExtra("version");
@@ -227,6 +238,13 @@ public class InstanceSettingsActivity extends BaseActivity {
         backupButton = findViewById(R.id.btn_backup_instance);
         if (backupButton != null) {
             backupButton.setOnClickListener(v -> confirmBackup());
+        }
+        View exportModpack = findViewById(R.id.btn_export_modpack);
+        if (exportModpack != null) {
+            exportModpack.setOnClickListener(v -> ModpackExportDialog.show(this, version, p -> {
+                pendingModpack = p;
+                modpackDocumentLauncher.launch(p.fileName());
+            }));
         }
         if (version.isInstalled) {
             btnDelete.setEnabled(false);
@@ -443,6 +461,7 @@ public class InstanceSettingsActivity extends BaseActivity {
         backupManager.backup(version, new InstanceBackupManager.BackupCallback() {
             @Override
             public void onStarted() {
+                if (isFinishing() || isDestroyed()) return;
                 if (backupProgressDialog != null) {
                     backupProgressDialog.setProgress(0);
                     backupProgressDialog.setStatusText(getString(R.string.instance_backup_in_progress));
@@ -451,6 +470,7 @@ public class InstanceSettingsActivity extends BaseActivity {
 
             @Override
             public void onProgress(int progress) {
+                if (isFinishing() || isDestroyed()) return;
                 if (backupProgressDialog != null) {
                     backupProgressDialog.setProgress(progress);
                 }
@@ -458,6 +478,7 @@ public class InstanceSettingsActivity extends BaseActivity {
 
             @Override
             public void onSuccess(String displayPath) {
+                if (isFinishing() || isDestroyed()) return;
                 finishBackupProgress();
                 new CustomAlertDialog(InstanceSettingsActivity.this)
                         .setTitleText(getString(R.string.instance_backup_success_title))
@@ -468,6 +489,7 @@ public class InstanceSettingsActivity extends BaseActivity {
 
             @Override
             public void onError(String message) {
+                if (isFinishing() || isDestroyed()) return;
                 finishBackupProgress();
                 new CustomAlertDialog(InstanceSettingsActivity.this)
                         .setTitleText(getString(R.string.instance_backup_failed_title))
@@ -506,6 +528,11 @@ public class InstanceSettingsActivity extends BaseActivity {
             loaderSection.onDestroy();
             loaderSection = null;
         }
+        if (backupProgressDialog != null) {
+            backupProgressDialog.dismiss();
+            backupProgressDialog = null;
+        }
+        if (backupManager != null) backupManager.shutdown();
         super.onDestroy();
     }
 

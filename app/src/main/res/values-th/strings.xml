@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">ม็อด (%d)</string>
     <string name="mods_section_title">ม็อด</string>
-    <string name="external_mods_label">ม็อดภายนอก</string>
     <string name="inbuilt_mods_label">ม็อดในตัว</string>
     <string name="manage_mods">จัดการม็อด</string>
     <string name="no_mods_found">ไม่พบม็อด</string>
@@ -126,6 +125,7 @@
     <string name="preloader_sigs_update">อัปเดตข้อมูลรันไทม์</string>
     <string name="preloader_sigs_updating">กำลังอัปเดต…</string>
     <string name="preloader_sigs_update_success">อัปเดตข้อมูลรันไทม์แล้ว</string>
+    <string name="preloader_sigs_already_current">ข้อมูลรันไทม์เป็นเวอร์ชันล่าสุดอยู่แล้ว</string>
     <string name="preloader_sigs_update_failed">อัปเดตข้อมูลรันไทม์ไม่สำเร็จ: %1$s</string>
     <string name="preloader_sigs_no_remote_url">ไม่ได้กำหนด URL อัปเดตข้อมูลรันไทม์</string>
 
@@ -420,42 +420,6 @@
     <string name="total_mods">ม็อดทั้งหมด:</string>
     <string name="enabled_mods">เปิดใช้:</string>
     <string name="add_mod">เพิ่มม็อด</string>
-    <string name="external_mods">ม็อดภายนอก</string>
-    <string name="external_mods_subtitle">ม็อดจากชุมชนสำหรับ Minecraft %1$s</string>
-    <string name="external_mods_no_version">เลือกเวอร์ชัน Minecraft ก่อนติดตั้งม็อด</string>
-    <string name="external_mods_search_hint">ค้นหาม็อด ผู้สร้าง หรือเวอร์ชัน…</string>
-    <string name="external_mods_compatible_only">เฉพาะที่เข้ากันได้</string>
-    <string name="external_mods_all_versions">ทุกเวอร์ชัน Minecraft</string>
-    <string name="external_mods_sort_newest">ใหม่ล่าสุด</string>
-    <string name="external_mods_sort_name">ชื่อ A–Z</string>
-    <string name="external_mods_empty">ไม่มีม็อดตรงกับตัวกรองเหล่านี้</string>
-    <string name="external_mods_load_failed">รีเฟรชแค็ตตาล็อกไม่ได้ กำลังแสดงสำเนาที่บันทึกไว้</string>
-    <string name="external_mods_refresh">รีเฟรชแค็ตตาล็อก</string>
-    <string name="external_mods_refreshed">รีเฟรชแค็ตตาล็อกแล้ว</string>
-    <string name="external_mods_join_discord">เข้าร่วม Discord ชุมชน</string>
-    <string name="external_mods_discord_open_failed">ไม่มีแอปเปิดคำเชิญ Discord ได้</string>
-    <string name="external_mods_download">กำลังดาวน์โหลด %1$s</string>
-    <string name="external_mods_choose_download">เลือกการดาวน์โหลด</string>
-    <string name="external_mods_download_file">ม็อด %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">ตรวจสอบการดาวน์โหลดไม่สำเร็จ</string>
-    <string name="external_mods_importing">กำลังนำเข้าม็อด…</string>
-    <string name="external_mods_installed">ติดตั้ง %1$s แล้ว</string>
-    <string name="external_mods_install_failed">ติดตั้ง %1$s ไม่ได้: %2$s</string>
-    <string name="external_mods_open_failed">ไม่มีเบราว์เซอร์ที่เปิดการดาวน์โหลดนี้ได้</string>
-    <string name="external_mods_direct_download">ดาวน์โหลดโดยตรง</string>
-    <string name="external_mods_ad_download">ดาวน์โหลดผ่านโฆษณา</string>
-    <string name="external_mods_external_link">ลิงก์ภายนอก</string>
-    <string name="external_mods_open_link">เปิดลิงก์</string>
-    <string name="external_mods_external_dialog_title">ดาวน์โหลดภายนอก</string>
-    <string name="external_mods_ad_dialog_title">ดาวน์โหลดที่มีโฆษณา</string>
-    <string name="external_mods_external_dialog_message">%1$s ใช้หน้าดาวน์โหลดภายนอก LeviLauncher\n\n1. แตะเปิดลิงก์แล้วดาวน์โหลดไฟล์ .levipack หรือ .so\n2. กลับไป LeviLauncher แล้วเปิดม็อด\n3. แตะสแกน\n4. แตะเพิ่มข้างม็อดที่จะนำเข้า\n\nการสแกนตรวจสอบเฉพาะโฟลเดอร์ Downloads หลัก ย้ายไฟล์ไปที่นั่นหากเบราว์เซอร์บันทึกไว้ที่อื่น</string>
-    <string name="external_mods_ad_dialog_message">%1$s ใช้หน้าดาวน์โหลดที่มีโฆษณาซึ่งผู้พัฒนาเลือก LeviLauncher ไม่ได้ควบคุมหน้านั้นหรือโฆษณา\n\n1. แตะเปิดลิงก์และดาวน์โหลด .levipack หรือ .so\n2. กลับไป LeviLauncher แล้วเปิดม็อด\n3. แตะสแกน\n4. แตะเพิ่มข้างม็อดที่จะนำเข้า\n\nสแกนเฉพาะโฟลเดอร์ Downloads หลัก ดาวน์โหลดเฉพาะไฟล์ม็อด ห้ามติดตั้งแอปอื่นหรืออนุญาตการแจ้งเตือน</string>
-    <string name="external_mods_by_author">โดย %1$s</string>
-    <string name="external_mods_version">ม็อด %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">อัปเดต</string>
-    <string name="external_mods_installed_button">ติดตั้งแล้ว</string>
-    <string name="external_mods_incompatible">ไม่เข้ากัน</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">รายละเอียดม็อด</string>
@@ -488,27 +452,38 @@
     <string name="mod_config_save_failed">บันทึกการตั้งค่าไม่สำเร็จ</string>
     <string name="mod_config_saved">บันทึกการตั้งค่าแล้ว</string>
     <string name="mod_config_restart_hint">บันทึกไฟล์ตั้งค่าและเก็บไฟล์ .backup แล้ว รีสตาร์ตหรือโหลดเกมใหม่เพื่อใช้การเปลี่ยนแปลง</string>
-    <string name="mod_config_validation_failed">ตรวจสอบการตั้งค่าไม่สำเร็จ</string>
-    <string name="mod_config_invalid_json">JSON ไม่ถูกต้อง</string>
     <string name="mod_config_expand">ขยาย</string>
     <string name="mod_config_collapse">ย่อ</string>
-    <string name="mod_config_raw_json">แก้ไข JSON โดยตรง</string>
-    <string name="mod_config_raw_json_short">JSON</string>
     <string name="mod_config_item_label">รายการ %1$s</string>
     <string name="mod_config_object_desc">กลุ่มการตั้งค่าที่เกี่ยวข้อง</string>
     <string name="mod_config_array_desc">รายการค่า</string>
-    <string name="mod_config_range_prefix">ช่วง</string>
-    <string name="mod_config_error_number">%1$s ต้องเป็นตัวเลข</string>
-    <string name="mod_config_error_minimum">%1$s ต้องไม่น้อยกว่า %2$s</string>
-    <string name="mod_config_error_maximum">%1$s ต้องไม่เกิน %2$s</string>
-    <string name="mod_config_error_boolean">%1$s ต้องเป็นเปิดหรือปิด</string>
-    <string name="mod_config_error_string">%1$s ต้องเป็นข้อความ</string>
+    <string name="mod_config_parse_failed">ไม่สามารถแก้ไขไฟล์นี้ได้: %s</string>
+    <string name="mod_config_schema_unused">ไม่ได้ใช้สกีมา: %s</string>
+    <string name="mod_config_change_rejected">ไม่ได้ใช้การเปลี่ยนแปลง</string>
+    <string name="mod_config_toml_no_null">ไฟล์ TOML ไม่สามารถมีค่า null ได้</string>
+    <string name="mod_config_name_exists">มีการตั้งค่าชื่อ \"%s\" อยู่แล้ว</string>
+    <string name="mod_config_name_empty">ชื่อต้องไม่ว่างเปล่า</string>
+    <string name="mod_config_read_only_message">ค่านี้เป็นแบบอ่านอย่างเดียว</string>
+    <string name="mod_config_edit_failed">ไม่สามารถใช้การเปลี่ยนแปลงได้</string>
+    <string name="mod_config_invalid_number">\"%s\" ไม่ใช่ตัวเลขที่ถูกต้อง</string>
+    <string name="mod_config_change_type">เปลี่ยนชนิด</string>
+    <string name="mod_config_type_string">ข้อความ</string>
+    <string name="mod_config_type_number">ตัวเลข</string>
+    <string name="mod_config_type_boolean">เปิด/ปิด</string>
+    <string name="mod_config_type_object">กลุ่ม</string>
+    <string name="mod_config_type_array">รายการ</string>
+    <string name="mod_config_type_null">Null</string>
+    <string name="mod_config_add_member">เพิ่มการตั้งค่า</string>
+    <string name="mod_config_add_item">เพิ่มรายการ</string>
+    <string name="mod_config_member_name">ชื่อ</string>
+    <string name="mod_config_value_hint">ค่า</string>
+    <string name="mod_config_value">ค่า</string>
+    <string name="mod_config_discard_title">การเปลี่ยนแปลงที่ยังไม่ได้บันทึก</string>
+    <string name="mod_config_discard_message">ละทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึกหรือไม่</string>
+    <string name="mod_config_discard">ละทิ้ง</string>
     <!-- Mod Configuration -->
     <plurals name="mod_config_files_count">
         <item quantity="other">การกำหนดค่าที่แก้ไขได้ %d รายการ</item>
-    </plurals>
-    <plurals name="mod_config_choices_count">
-        <item quantity="other">%d ตัวเลือก</item>
     </plurals>
     <plurals name="mod_config_items_count">
         <item quantity="other">%d รายการ</item>
@@ -923,7 +898,6 @@
         <item>เปลี่ยนไอคอนอินสแตนซ์ได้จากการตั้งค่าของอินสแตนซ์นั้น</item>
         <item>ติดดาวโมดูลในเมนูม็อดเพื่อค้นหาได้ในรายการโปรด</item>
         <item>ลากชื่อเมนูม็อดเพื่อย้ายตำแหน่ง หรือลากมุมขวาล่างเพื่อปรับขนาด</item>
-        <item>ใช้ตัวเลือกเฉพาะที่เข้ากันได้ในม็อดภายนอกเพื่อกรองตามเวอร์ชัน Minecraft ของคุณ</item>
         <item>สำรองข้อมูลโลกก่อนแก้ไขข้อมูล NBT</item>
     </string-array>
     <!-- Personalization -->

@@ -28,9 +28,11 @@ import org.levimc.launcher.core.content.ContentImporter;
 import org.levimc.launcher.core.curseforge.CurseForgeClient;
 import org.levimc.launcher.core.curseforge.models.Content;
 import org.levimc.launcher.core.curseforge.models.ContentFile;
+import org.levimc.launcher.core.packages.Catalog;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
 import org.levimc.launcher.settings.FeatureSettings;
+import org.levimc.launcher.util.CatalogFormat;
 import org.levimc.launcher.util.LauncherStorage;
 
 
@@ -42,6 +44,7 @@ import java.io.InputStream;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import okhttp3.Call;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -62,7 +65,8 @@ public class ContentDetailsActivity extends BaseActivity {
     private MaterialButton btnBrowser;
     private ProgressBar progressBar;
 
-    private ExecutorService downloadExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService downloadExecutor = Executors.newSingleThreadExecutor();
+    private Call activeDownload;
     private ContentImporter contentImporter;
     private VersionManager versionManager;
     private CurseForgeClient client;
@@ -105,6 +109,9 @@ public class ContentDetailsActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        if (activeDownload != null) activeDownload.cancel();
+        downloadExecutor.shutdownNow();
+        if (contentImporter != null) contentImporter.shutdown();
         if (summary != null) {
             ViewGroup parent = (ViewGroup) summary.getParent();
             if (parent != null) parent.removeView(summary);
@@ -179,23 +186,21 @@ public class ContentDetailsActivity extends BaseActivity {
             author.setVisibility(View.GONE);
         }
 
-        StringBuilder info = new StringBuilder();
-        double count = content.downloadCount;
-        if (count >= 1000000) {
-            info.append(String.format(java.util.Locale.getDefault(), "%.1fM", count / 1000000.0));
-        } else if (count >= 1000) {
-            info.append(String.format(java.util.Locale.getDefault(), "%.1fK", count / 1000.0));
-        } else {
-            info.append((long) count);
+        // Downloads · updated as the Marketplace's detail page shows them (full count, date), then the category.
+        java.util.List<String> info = new java.util.ArrayList<>();
+        long downloads = Math.round(content.downloadCount);
+        if (downloads > 0) {
+            info.add(getString(R.string.catalog_cf_downloads, CatalogFormat.full(this, downloads)));
         }
-        info.append(" downloads");
-        if (content.categories != null && !content.categories.isEmpty() && content.categories.get(0) != null) {
-            info.append("  ·  ").append(content.categories.get(0).name);
+        String updated = CatalogFormat.date(this, Catalog.Search.updatedTime(content.dateModified));
+        if (!updated.isEmpty()) {
+            info.add(getString(R.string.pkg_updated, updated));
         }
-        if (content.dateModified != null && content.dateModified.length() >= 10) {
-            info.append("  ·  ").append(content.dateModified, 0, 10);
+        if (content.categories != null && !content.categories.isEmpty() && content.categories.get(0) != null
+                && content.categories.get(0).name != null) {
+            info.add(content.categories.get(0).name);
         }
-        metadata.setText(info.toString());
+        metadata.setText(String.join(" · ", info));
         org.levimc.launcher.ui.widget.UiKit.applyPrimary(btnInstall);
         if (content.logo != null && content.logo.thumbnailUrl != null) {
             Glide.with(this)
@@ -245,6 +250,7 @@ public class ContentDetailsActivity extends BaseActivity {
             @Override
             public void onSuccess(org.levimc.launcher.core.curseforge.models.ModFilesResponse result) {
                 runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     progressBar.setVisibility(View.GONE);
                     btnInstall.setEnabled(true);
                     if (result != null && result.data != null && !result.data.isEmpty()) {
@@ -258,6 +264,7 @@ public class ContentDetailsActivity extends BaseActivity {
             @Override
             public void onError(Throwable t) {
                 runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     progressBar.setVisibility(View.GONE);
                     btnInstall.setEnabled(true);
                     Toast.makeText(ContentDetailsActivity.this, getString(R.string.failed_to_load_files, t.getMessage()), Toast.LENGTH_SHORT).show();
@@ -334,6 +341,15 @@ public class ContentDetailsActivity extends BaseActivity {
     }
 
     private void downloadAndImport(ContentFile file) {
+        if (isFinishing() || isDestroyed() || downloadExecutor.isShutdown()) return;
+        final Request request;
+        try {
+            request = new Request.Builder().url(file.downloadUrl).build();
+        } catch (IllegalArgumentException | NullPointerException error) {
+            Toast.makeText(this, getString(R.string.curseforge_download_failed) + ": " + error.getMessage(),
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
         runOnUiThread(() -> {
             progressBar.setVisibility(View.VISIBLE);
             progressBar.setIndeterminate(true);
@@ -341,15 +357,13 @@ public class ContentDetailsActivity extends BaseActivity {
             Toast.makeText(this, getString(R.string.curseforge_downloading), Toast.LENGTH_SHORT).show();
         });
         
+        OkHttpClient client = new OkHttpClient();
+        Call download = client.newCall(request);
+        activeDownload = download;
         downloadExecutor.execute(() -> {
+            File outputFile = new File(getCacheDir(), file.fileName);
             try {
-                File cacheDir = getCacheDir();
-                File outputFile = new File(cacheDir, file.fileName);
-                
-                OkHttpClient client = new OkHttpClient();
-                Request request = new Request.Builder().url(file.downloadUrl).build();
-                
-                try (Response response = client.newCall(request).execute()) {
+                try (Response response = download.execute()) {
                     if (!response.isSuccessful()) throw new IOException("Failed to download");
                     
                     try (InputStream is = response.body().byteStream();
@@ -363,12 +377,20 @@ public class ContentDetailsActivity extends BaseActivity {
                 }
 
                 runOnUiThread(() -> {
+                    activeDownload = null;
+                    if (isFinishing() || isDestroyed()) {
+                        outputFile.delete();
+                        return;
+                    }
                     Toast.makeText(this, getString(R.string.curseforge_importing), Toast.LENGTH_SHORT).show();
                     importFile(outputFile);
                 });
 
             } catch (Exception e) {
+                if (download.isCanceled()) outputFile.delete();
                 runOnUiThread(() -> {
+                    activeDownload = null;
+                    if (isFinishing() || isDestroyed()) return;
                     progressBar.setVisibility(View.GONE);
                     btnInstall.setEnabled(true);
                     Toast.makeText(this, getString(R.string.curseforge_download_failed) + ": " + e.getMessage(), Toast.LENGTH_SHORT).show();
@@ -397,17 +419,19 @@ public class ContentDetailsActivity extends BaseActivity {
             new ContentImporter.ImportCallback() {
                 @Override
                 public void onSuccess(String message) {
+                    if (file.exists()) file.delete();
                     runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
                         progressBar.setVisibility(View.GONE);
                         btnInstall.setEnabled(true);
                         Toast.makeText(ContentDetailsActivity.this, message, Toast.LENGTH_SHORT).show();
-                        if (file.exists()) file.delete();
                     });
                 }
 
                 @Override
                 public void onError(String error) {
                     runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
                         progressBar.setVisibility(View.GONE);
                         btnInstall.setEnabled(true);
                         Toast.makeText(ContentDetailsActivity.this, error, Toast.LENGTH_LONG).show();

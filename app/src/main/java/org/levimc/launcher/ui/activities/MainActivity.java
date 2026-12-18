@@ -62,8 +62,6 @@ import org.levimc.launcher.core.content.ContentManager;
 import java.util.ArrayList;
 
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import android.widget.Button;
 import android.view.Gravity;
@@ -148,6 +146,11 @@ public class MainActivity extends BaseActivity {
                 return true;
             }
         });
+    }
+
+    @Override
+    protected boolean exitsFromTaskRoot() {
+        return true;
     }
 
      private void setupOnBackPressedCallback() {
@@ -317,10 +320,7 @@ public class MainActivity extends BaseActivity {
     }
 
     private void checkResourcepack() {
-        ExecutorService executorService = Executors.newSingleThreadExecutor();
-        new ResourcepackHandler(
-                this, minecraftLauncher, executorService
-        ).checkIntentForResourcepack();
+        new ResourcepackHandler(this, minecraftLauncher).checkIntentForResourcepack();
     }
 
     private void repairNeededVersions() {
@@ -370,6 +370,12 @@ public class MainActivity extends BaseActivity {
                 .setNegativeButton(getString(R.string.eula_exit), v -> finishAffinity());
         dia.setCancelable(false);
         dia.show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (apkImportManager != null) apkImportManager.dispose();
+        super.onDestroy();
     }
 
     @Override
@@ -511,7 +517,6 @@ public class MainActivity extends BaseActivity {
         binding.miscCurseforgeRow.setOnClickListener(v -> startActivity(new Intent(this, CurseForgeActivity.class)));
         binding.miscPkgRow.setOnClickListener(v -> startActivity(org.levimc.launcher.ui.packages.PackagesActivity.intent(
                 this, versionManager != null ? versionManager.getSelectedVersion() : null, null)));
-        binding.miscExternalModsRow.setOnClickListener(v -> startActivity(new Intent(this, ExternalModsActivity.class)));
     }
 
     /** Colors that depend on the chosen theme color, and the per-category icon chips. */
@@ -540,7 +545,6 @@ public class MainActivity extends BaseActivity {
         // The CurseForge logo keeps its own colors; only its chip is tinted.
         UiKit.tintIconChip(binding.homeCurseforgeChip, null, UiKit.ORANGE);
         UiKit.tintIconChip(binding.homePkgChip, binding.homePkgIcon, UiKit.GREEN);
-        UiKit.tintIconChip(binding.homeExternalModsChip, binding.homeExternalModsIcon, UiKit.INDIGO);
     }
 
     private void setLaunchEnabled(boolean enabled) {
