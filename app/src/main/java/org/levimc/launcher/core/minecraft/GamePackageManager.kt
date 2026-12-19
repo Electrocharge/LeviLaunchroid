@@ -10,6 +10,7 @@ import android.util.Log
 import org.levimc.launcher.core.versions.GameVersion
 import org.levimc.launcher.util.LauncherStorage
 import org.levimc.launcher.util.NativeBridgeHelper
+import org.levimc.launcher.preloader.NativeMapper
 import org.levimc.launcher.util.NativeImageGuard
 import java.io.File
 import java.io.FileOutputStream
@@ -453,6 +454,29 @@ class GamePackageManager private constructor(
         val normalizedName = normalizeLibraryName(name)
         val startedAt = SystemClock.elapsedRealtime()
 
+        // gxcore has a DT_NEEDED dependency on Discord Partner SDK. Extract it from
+        // the installed Minecraft package and map it globally before loading gxcore;
+        // System.load() is deliberately avoided so the SDK's JNI_OnLoad is not invoked.
+        if (normalizedName == DISCORD_PARTNER_SDK) {
+            val dependency = File(nativeLibDir, fileName)
+            if (!dependency.isFile || dependency.length() == 0L) {
+                val detail = "$fileName not found in Minecraft native library cache ($nativeLibDir)"
+                Log.e(TAG, detail)
+                return LibraryLoadResult(normalizedName, fileName, "Minecraft extracted library cache", false, elapsedSince(startedAt), detail)
+            }
+            return try {
+                ensureReadOnly(dependency)
+                val error = NativeMapper.dlopenGlobal(dependency.absolutePath)
+                if (error != null) {
+                    LibraryLoadResult(normalizedName, fileName, "Minecraft extracted library cache", false, elapsedSince(startedAt), error)
+                } else {
+                    LibraryLoadResult(normalizedName, fileName, "Minecraft extracted library cache (global)", true, elapsedSince(startedAt), dependency.absolutePath)
+                }
+            } catch (error: Throwable) {
+                LibraryLoadResult(normalizedName, fileName, "Minecraft extracted library cache", false, elapsedSince(startedAt), error.message ?: error.javaClass.simpleName)
+            }
+        }
+
         val inGxCore = fileName == MAE_SDK || (useBundledMediaDecoder && fileName == MEDIA_DECODER)
         if (inGxCore || isLauncherBundledLibrary(fileName)) {
             val source = when {
@@ -624,9 +648,10 @@ class GamePackageManager private constructor(
 
     companion object {
         private const val TAG = "GamePackageManager"
-        private const val EXTRACTOR_VERSION = 3
+        private const val EXTRACTOR_VERSION = 4
         private const val MEDIA_DECODER = "libMediaDecoders_Android.so"
         private const val MAE_SDK = "libmaesdk.so"
+        private const val DISCORD_PARTNER_SDK = "discord_partner_sdk"
         private val BUNDLED_LIBRARIES = arrayOf(
             "libPlayFabMultiplayer.so",
             MAE_SDK,
@@ -662,7 +687,10 @@ class GamePackageManager private constructor(
             add("libc++_shared.so")
             add("libfmod.so")
             add(MEDIA_DECODER)
-            if (MinecraftVersion.isAtLeast(versionName, "1.26.70.00")) add("libMallocRedirect.so")
+            if (MinecraftVersion.isAtLeast(versionName, "1.26.70.00")) {
+                add("libMallocRedirect.so")
+                add("libdiscord_partner_sdk.so")
+            }
             // Minecraft 1.26.60+ declares PairIPCore as a hard DT_NEEDED dependency.
             // Extract and load it before libminecraftpe.so so Android can resolve the dependency.
             if (MinecraftVersion.isAtLeast(versionName, "1.26.60.00")) add("libpairipcore.so")
